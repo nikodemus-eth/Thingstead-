@@ -82,4 +82,26 @@ describe("sqliteDb", () => {
       expect(kvGet("k2")).toBe("v2");
     });
   });
+
+  describe("localStorage migration", () => {
+    it("migrates cpmai-* keys from localStorage to SQLite", async () => {
+      localStorage.setItem("cpmai-project-index", '{"projects":{}}');
+      localStorage.setItem("cpmai-project-p1", '{"current":{"id":"p1"}}');
+      localStorage.setItem("unrelated-key", "should-stay");
+
+      await initDb({ persistToIndexedDB: false });
+
+      expect(kvGet("cpmai-project-index")).toBe('{"projects":{}}');
+      expect(kvGet("cpmai-project-p1")).toBe('{"current":{"id":"p1"}}');
+      expect(localStorage.getItem("cpmai-project-index")).toBeNull();
+      expect(localStorage.getItem("cpmai-project-p1")).toBeNull();
+      expect(localStorage.getItem("unrelated-key")).toBe("should-stay");
+    });
+
+    it("migration is idempotent on re-init", async () => {
+      localStorage.setItem("cpmai-test", "from-localstorage");
+      await initDb({ persistToIndexedDB: false });
+      expect(kvGet("cpmai-test")).toBe("from-localstorage");
+    });
+  });
 });
