@@ -1,0 +1,8 @@
+{
+  "id": "cpmai",
+  "version": "1.0.0",
+  "label": "CPMAI AI Project Lifecycle",
+  "description": "Cognitive Project Management in AI (CPMAI) — 6-phase methodology for governing AI projects from business understanding through model deployment.",
+  "phaseCount": 6,
+  "gateModel": "sequential"
+}

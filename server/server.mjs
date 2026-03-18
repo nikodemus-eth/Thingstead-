@@ -1,0 +1,507 @@
+import http from "node:http";
+import { promises as fsp } from "node:fs";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { randomUUID } from "node:crypto";
+import { shouldAcceptWrite, rebuildIndex } from "./conflict.mjs";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+function parseArgs(argv) {
+  const out = {};
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === "--host") out.host = argv[++i];
+    else if (a === "--port") out.port = Number(argv[++i]);
+    else if (a === "--strictPort") out.strictPort = true;
+    else if (a === "--distDir") out.distDir = argv[++i];
+    else if (a === "--dataDir") out.dataDir = argv[++i];
+  }
+  return out;
+}
+
+const args = parseArgs(process.argv.slice(2));
+const HOST = args.host || process.env.HOST || "127.0.0.1";
+const PORT = Number(args.port || process.env.PORT || 4173);
+
+const ROOT = path.resolve(__dirname, "..");
+
+function resolveDir(maybePath, fallback) {
+  if (!maybePath) return fallback;
+  if (path.isAbsolute(maybePath)) return maybePath;
+  return path.join(ROOT, maybePath);
+}
+
+const DIST_DIR = resolveDir(args.distDir || process.env.DIST_DIR, path.join(ROOT, "dist"));
+const DATA_DIR = resolveDir(args.dataDir || process.env.DATA_DIR, path.join(ROOT, ".openclaw-data"));
+const PROJECTS_DIR = path.join(DATA_DIR, "projects");
+const WRITE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+const WRITE_INTENT_HEADER = "x-thingstead-write-intent";
+const WRITE_INTENT_VALUE = "thingstead-ui";
+
+const MIME = new Map([
+  [".html", "text/html; charset=utf-8"],
+  [".js", "text/javascript; charset=utf-8"],
+  [".css", "text/css; charset=utf-8"],
+  [".json", "application/json; charset=utf-8"],
+  [".svg", "image/svg+xml"],
+  [".png", "image/png"],
+  [".ico", "image/x-icon"],
+  [".map", "application/json; charset=utf-8"],
+  [".woff2", "font/woff2"],
+]);
+
+async function ensureDirs() {
+  await fsp.mkdir(PROJECTS_DIR, { recursive: true });
+}
+
+function send(res, status, headers, body) {
+  res.writeHead(status, headers);
+  res.end(body);
+}
+
+function sendJson(res, status, obj) {
+  send(res, status, { "Content-Type": "application/json; charset=utf-8" }, JSON.stringify(obj));
+}
+
+function getAllowedOrigins(req) {
+  const allowed = new Set();
+  const host = typeof req.headers.host === "string" && req.headers.host.trim().length > 0
+    ? req.headers.host.trim()
+    : `127.0.0.1:${PORT}`;
+  const proto = typeof req.headers["x-forwarded-proto"] === "string" && req.headers["x-forwarded-proto"].trim().length > 0
+    ? req.headers["x-forwarded-proto"].split(",")[0].trim().toLowerCase()
+    : "http";
+  allowed.add(`${proto}://${host}`);
+
+  const extra = process.env.THINGSTEAD_ALLOWED_ORIGINS;
+  if (typeof extra === "string" && extra.trim().length > 0) {
+    for (const raw of extra.split(",")) {
+      const value = raw.trim();
+      if (!value) continue;
+      try {
+        const parsed = new URL(value);
+        allowed.add(`${parsed.protocol}//${parsed.host}`);
+      } catch {
+        // Ignore malformed origins.
+      }
+    }
+  }
+
+  return allowed;
+}
+
+function validateWriteRequest(req, url) {
+  if (!url.pathname.startsWith("/api/")) return null;
+  if (!WRITE_METHODS.has(req.method || "")) return null;
+
+  const intent = req.headers[WRITE_INTENT_HEADER];
+  if (intent !== WRITE_INTENT_VALUE) {
+    return {
+      status: 403,
+      body: { error: "WRITE_INTENT_REQUIRED" },
+    };
+  }
+
+  const originHeader = req.headers.origin;
+  if (typeof originHeader !== "string" || originHeader.trim().length === 0) {
+    return null;
+  }
+
+  let canonicalOrigin = "";
+  try {
+    const parsed = new URL(originHeader);
+    canonicalOrigin = `${parsed.protocol}//${parsed.host}`;
+  } catch {
+    return {
+      status: 403,
+      body: { error: "BAD_ORIGIN" },
+    };
+  }
+
+  const allowedOrigins = getAllowedOrigins(req);
+  if (!allowedOrigins.has(canonicalOrigin)) {
+    return {
+      status: 403,
+      body: { error: "ORIGIN_NOT_ALLOWED" },
+    };
+  }
+
+  return null;
+}
+
+async function readJsonBody(req, maxBytes = 2 * 1024 * 1024) {
+  const chunks = [];
+  let total = 0;
+  for await (const chunk of req) {
+    total += chunk.length;
+    if (total > maxBytes) throw new Error("BODY_TOO_LARGE");
+    chunks.push(chunk);
+  }
+  const text = Buffer.concat(chunks).toString("utf8");
+  return JSON.parse(text);
+}
+
+async function atomicWriteJson(filePath, obj) {
+  const dir = path.dirname(filePath);
+  const tmpPath = path.join(dir, `.${path.basename(filePath)}.${process.pid}.tmp`);
+  const data = JSON.stringify(obj, null, 2);
+  // Open a file handle to allow fsync before rename for write durability.
+  const fh = await fsp.open(tmpPath, "w");
+  try {
+    await fh.writeFile(data, "utf8");
+    await fh.sync();
+  } finally {
+    await fh.close();
+  }
+  await fsp.rename(tmpPath, filePath);
+}
+
+function safeProjectId(id) {
+  // Keep filesystem-safe and predictable.
+  if (typeof id !== "string") return null;
+  if (!/^[a-zA-Z0-9._-]{1,128}$/.test(id)) return null;
+  return id;
+}
+
+function projectPath(id) {
+  return path.join(PROJECTS_DIR, `${id}.json`);
+}
+
+async function listProjectsIndex() {
+  await ensureDirs();
+  return rebuildIndex(PROJECTS_DIR);
+}
+
+function buildOpenClawMeta(project) {
+  const oc = project?.openclaw && typeof project.openclaw === "object" && !Array.isArray(project.openclaw)
+    ? project.openclaw
+    : {};
+  return {
+    linkedAgentIds: Array.isArray(oc.linkedAgentIds) ? oc.linkedAgentIds : [],
+    lastAgentHeartbeat: typeof oc.lastAgentHeartbeat === "string" ? oc.lastAgentHeartbeat : null,
+    advisoryDrafts: oc.advisoryDrafts && typeof oc.advisoryDrafts === "object" && !Array.isArray(oc.advisoryDrafts)
+      ? oc.advisoryDrafts
+      : {},
+  };
+}
+
+async function handleOpenClawApi(req, res, url) {
+  const now = new Date().toISOString();
+
+  // GET /api/openclaw/health
+  if (req.method === "GET" && url.pathname === "/api/openclaw/health") {
+    return send(
+      res,
+      200,
+      { "Content-Type": "application/json; charset=utf-8", "X-Thingstead-Deterministic": "true" },
+      JSON.stringify({ ok: true, integration: "openclaw-thingstead-v1.0" })
+    );
+  }
+
+  // GET /api/openclaw/projects
+  if (req.method === "GET" && url.pathname === "/api/openclaw/projects") {
+    await ensureDirs();
+    const files = await fsp.readdir(PROJECTS_DIR).catch(() => []);
+    const projects = {};
+    for (const file of files) {
+      if (!file.endsWith(".json")) continue;
+      const id = file.slice(0, -5);
+      try {
+        const raw = await fsp.readFile(projectPath(id), "utf8");
+        const project = JSON.parse(raw);
+        const name = typeof project?.name === "string" ? project.name : id;
+        const lastModified = typeof project?.lastModified === "string" ? project.lastModified : null;
+        projects[id] = { id, name, lastModified, openclaw: buildOpenClawMeta(project) };
+      } catch {
+        // ignore corrupt files
+      }
+    }
+    return sendJson(res, 200, { projects });
+  }
+
+  // POST /api/openclaw/projects
+  if (req.method === "POST" && url.pathname === "/api/openclaw/projects") {
+    let body;
+    try {
+      body = await readJsonBody(req);
+    } catch {
+      return sendJson(res, 400, { error: "BAD_JSON" });
+    }
+    const name = typeof body?.name === "string" ? body.name.trim() : "";
+    const planId = typeof body?.planId === "string" ? body.planId.trim() : "";
+    if (!name || !planId) {
+      return sendJson(res, 400, { error: "INVALID_BODY", detail: "name and planId are required" });
+    }
+    const linkedAgentIds = Array.isArray(body.linkedAgentIds) ? body.linkedAgentIds : [];
+    const id = randomUUID();
+    const project = {
+      id,
+      name,
+      plan: { id: planId },
+      plan_id: planId,
+      created: now,
+      lastModified: now,
+      phases: [],
+      openclaw: { linkedAgentIds, lastAgentHeartbeat: null, advisoryDrafts: {} },
+    };
+    await ensureDirs();
+    await atomicWriteJson(projectPath(id), project);
+    return sendJson(res, 201, { ok: true, project });
+  }
+
+  // GET /api/openclaw/projects/:id
+  const projectGetMatch = url.pathname.match(/^\/api\/openclaw\/projects\/([^/]+)$/);
+  if (req.method === "GET" && projectGetMatch) {
+    const id = safeProjectId(projectGetMatch[1]);
+    if (!id) return sendJson(res, 400, { error: "INVALID_ID" });
+    try {
+      const raw = await fsp.readFile(projectPath(id), "utf8");
+      const project = JSON.parse(raw);
+      return sendJson(res, 200, { project: { ...project, openclaw: buildOpenClawMeta(project) } });
+    } catch {
+      return sendJson(res, 404, { error: "NOT_FOUND" });
+    }
+  }
+
+  // POST /api/openclaw/proposals
+  if (req.method === "POST" && url.pathname === "/api/openclaw/proposals") {
+    let body;
+    try {
+      body = await readJsonBody(req);
+    } catch {
+      return sendJson(res, 400, { error: "BAD_JSON" });
+    }
+    const projectId = safeProjectId(body?.projectId);
+    const draftId = typeof body?.draftId === "string" && body.draftId.trim().length > 0 ? body.draftId.trim() : null;
+    if (!projectId || !draftId) {
+      return sendJson(res, 400, { error: "INVALID_BODY", detail: "projectId and draftId are required" });
+    }
+    let project;
+    try {
+      const raw = await fsp.readFile(projectPath(projectId), "utf8");
+      project = JSON.parse(raw);
+    } catch {
+      return sendJson(res, 404, { error: "NOT_FOUND" });
+    }
+    const oc = buildOpenClawMeta(project);
+    oc.advisoryDrafts[draftId] = {
+      content: body.content ?? null,
+      createdAt: now,
+    };
+    // CRITICAL: only write openclaw namespace — never touch project.phases or artifacts
+    const updated = { ...project, openclaw: oc };
+    await atomicWriteJson(projectPath(projectId), updated);
+    return sendJson(res, 200, { ok: true, draftId });
+  }
+
+  // POST /api/openclaw/heartbeat
+  if (req.method === "POST" && url.pathname === "/api/openclaw/heartbeat") {
+    let body;
+    try {
+      body = await readJsonBody(req);
+    } catch {
+      return sendJson(res, 400, { error: "BAD_JSON" });
+    }
+    const projectId = safeProjectId(body?.projectId);
+    const agentId = typeof body?.agentId === "string" && body.agentId.trim().length > 0 ? body.agentId.trim() : null;
+    if (!projectId || !agentId) {
+      return sendJson(res, 400, { error: "INVALID_BODY", detail: "projectId and agentId are required" });
+    }
+    let project;
+    try {
+      const raw = await fsp.readFile(projectPath(projectId), "utf8");
+      project = JSON.parse(raw);
+    } catch {
+      return sendJson(res, 404, { error: "NOT_FOUND" });
+    }
+    const oc = buildOpenClawMeta(project);
+    if (!oc.linkedAgentIds.includes(agentId)) {
+      oc.linkedAgentIds = [...oc.linkedAgentIds, agentId];
+    }
+    oc.lastAgentHeartbeat = now;
+    const updated = { ...project, openclaw: oc };
+    await atomicWriteJson(projectPath(projectId), updated);
+    return sendJson(res, 200, { ok: true, agentId, linkedAgentIds: oc.linkedAgentIds, lastAgentHeartbeat: oc.lastAgentHeartbeat });
+  }
+
+  // GET /api/openclaw/gate/:projectId/:phaseNumber
+  const gateMatch = url.pathname.match(/^\/api\/openclaw\/gate\/([^/]+)\/(\d+)$/);
+  if (req.method === "GET" && gateMatch) {
+    const projectId = safeProjectId(gateMatch[1]);
+    const phaseNumber = parseInt(gateMatch[2], 10);
+    if (!projectId || !(phaseNumber >= 1)) return sendJson(res, 400, { error: "INVALID_PARAMS" });
+    try {
+      await fsp.access(projectPath(projectId));
+    } catch {
+      return sendJson(res, 404, { error: "NOT_FOUND" });
+    }
+    return sendJson(res, 200, { ready: true, projectId, phaseNumber, advisory: true });
+  }
+
+  return sendJson(res, 404, { error: "NOT_FOUND" });
+}
+
+async function handleApi(req, res, url) {
+  if (req.method === "GET" && url.pathname === "/api/health") {
+    return sendJson(res, 200, { ok: true });
+  }
+
+  if (req.method === "GET" && url.pathname === "/api/projects") {
+    const index = await listProjectsIndex();
+    return sendJson(res, 200, index);
+  }
+
+  const projectMatch = url.pathname.match(/^\/api\/projects\/([^/]+)$/);
+  if (projectMatch) {
+    const id = safeProjectId(projectMatch[1]);
+    if (!id) return sendJson(res, 400, { error: "INVALID_ID" });
+
+    if (req.method === "GET") {
+      try {
+        const raw = await fsp.readFile(projectPath(id), "utf8");
+        const project = JSON.parse(raw);
+        return sendJson(res, 200, { project });
+      } catch {
+        return sendJson(res, 404, { error: "NOT_FOUND" });
+      }
+    }
+
+    if (req.method === "PUT") {
+      try {
+        const body = await readJsonBody(req);
+        const project = body?.project ?? body;
+        if (!project || typeof project !== "object") {
+          return sendJson(res, 400, { error: "INVALID_PROJECT" });
+        }
+        // Ensure stored object id matches URL id if provided.
+        if (typeof project.id === "string" && project.id !== id) {
+          return sendJson(res, 400, { error: "ID_MISMATCH" });
+        }
+        // Conflict detection: reject stale writes based on lastModified timestamp.
+        let existingProject = null;
+        try {
+          const existingRaw = await fsp.readFile(projectPath(id), "utf8");
+          existingProject = JSON.parse(existingRaw);
+        } catch {
+          // File doesn't exist yet — first write, always accepted.
+        }
+        if (existingProject) {
+          const accepted = shouldAcceptWrite(
+            existingProject.lastModified ?? null,
+            project.lastModified ?? null
+          );
+          if (!accepted) {
+            return sendJson(res, 409, { error: "CONFLICT", serverProject: existingProject });
+          }
+        }
+        const toStore = { ...project, id };
+        await ensureDirs();
+        await atomicWriteJson(projectPath(id), toStore);
+        const index = await listProjectsIndex();
+        return sendJson(res, 200, { ok: true, index, project: toStore });
+      } catch (e) {
+        if (String(e?.message) === "BODY_TOO_LARGE") {
+          return sendJson(res, 413, { error: "BODY_TOO_LARGE" });
+        }
+        return sendJson(res, 400, { error: "BAD_JSON" });
+      }
+    }
+
+    if (req.method === "DELETE") {
+      try {
+        await fsp.unlink(projectPath(id));
+      } catch {
+        // ignore
+      }
+      const index = await listProjectsIndex();
+      return sendJson(res, 200, { ok: true, index });
+    }
+  }
+
+  // GET /api/index/rebuild — scans PROJECTS_DIR and returns a fresh index
+  if (req.method === "GET" && url.pathname === "/api/index/rebuild") {
+    await ensureDirs();
+    const rebuilt = await rebuildIndex(PROJECTS_DIR);
+    return sendJson(res, 200, rebuilt);
+  }
+
+  if (url.pathname.startsWith("/api/openclaw/")) {
+    return await handleOpenClawApi(req, res, url);
+  }
+
+  return sendJson(res, 404, { error: "NOT_FOUND" });
+}
+
+async function serveStatic(req, res, url) {
+  if (!fs.existsSync(DIST_DIR)) {
+    return send(
+      res,
+      500,
+      { "Content-Type": "text/plain; charset=utf-8" },
+      "dist/ missing. Run: npm run build\n"
+    );
+  }
+
+  const pathname = decodeURIComponent(url.pathname);
+  const candidate =
+    pathname === "/" ? "/index.html" : pathname;
+  const filePath = path.join(DIST_DIR, candidate);
+
+  // Prevent path traversal.
+  if (!filePath.startsWith(DIST_DIR)) {
+    return send(res, 400, { "Content-Type": "text/plain; charset=utf-8" }, "Bad path\n");
+  }
+
+  try {
+    const stat = await fsp.stat(filePath);
+    if (stat.isDirectory()) {
+      return send(res, 404, { "Content-Type": "text/plain; charset=utf-8" }, "Not found\n");
+    }
+    const ext = path.extname(filePath);
+    const ct = MIME.get(ext) || "application/octet-stream";
+    const data = await fsp.readFile(filePath);
+    return send(res, 200, { "Content-Type": ct, "Cache-Control": "no-cache" }, data);
+  } catch {
+    // SPA fallback.
+    try {
+      const indexPath = path.join(DIST_DIR, "index.html");
+      const data = await fsp.readFile(indexPath);
+      return send(res, 200, { "Content-Type": MIME.get(".html"), "Cache-Control": "no-cache" }, data);
+    } catch {
+      return send(res, 404, { "Content-Type": "text/plain; charset=utf-8" }, "Not found\n");
+    }
+  }
+}
+
+async function main() {
+  await ensureDirs();
+
+  const server = http.createServer(async (req, res) => {
+    const url = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
+
+    try {
+      const writeValidation = validateWriteRequest(req, url);
+      if (writeValidation) {
+        return sendJson(res, writeValidation.status, writeValidation.body);
+      }
+      if (url.pathname.startsWith("/api/")) {
+        return await handleApi(req, res, url);
+      }
+      return await serveStatic(req, res, url);
+    } catch {
+      return sendJson(res, 500, { error: "INTERNAL_ERROR" });
+    }
+  });
+
+  server.listen(PORT, HOST, () => {
+    console.log(`Thingstead server listening on http://${HOST}:${PORT}`);
+  });
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
