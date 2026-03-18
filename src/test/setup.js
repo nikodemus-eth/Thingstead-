@@ -1,5 +1,6 @@
 import "@testing-library/jest-dom/vitest";
-import { vi, beforeEach } from "vitest";
+import { vi, beforeAll, beforeEach } from "vitest";
+import { initDb, resetDb } from "../utils/sqliteDb.js";
 
 const hasDom = typeof window !== "undefined" && typeof document !== "undefined";
 
@@ -45,8 +46,14 @@ if (hasDom && typeof globalThis.localStorage?.setItem !== "function") {
   });
 }
 
-// Basic localStorage safety — enforce clean state between tests.
+// Initialize SQLite for tests (one-time load).
+beforeAll(async () => {
+  await initDb({ persistToIndexedDB: false });
+});
+
+// Reset SQLite + localStorage state between tests.
 beforeEach(() => {
+  resetDb();
   if (hasDom && typeof globalThis.localStorage?.clear === "function") {
     globalThis.localStorage.clear();
   }
