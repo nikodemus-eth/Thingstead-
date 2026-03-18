@@ -11,6 +11,7 @@ import {
   verifyProjectIntegrity,
   stripIntegrityForCanonical,
 } from "../kernel/integrity.js";
+import { kvGet, kvSet } from "./sqliteDb.js";
 
 // Re-export kernel functions unchanged.
 export { computeProjectIntegrity, verifyProjectIntegrity };
@@ -34,7 +35,7 @@ function fromArrayBuffer(buf) {
 async function getOrCreateSigningKeyPair() {
   if (typeof crypto === "undefined" || !crypto.subtle) return null;
   try {
-    const raw = localStorage.getItem(SIGNING_KEYPAIR_STORAGE_KEY);
+    const raw = kvGet(SIGNING_KEYPAIR_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed?.v === 1 && parsed.privateJwk && parsed.publicJwk) {
@@ -67,7 +68,7 @@ async function getOrCreateSigningKeyPair() {
   const privateJwk = await crypto.subtle.exportKey("jwk", keyPair.privateKey);
   const publicJwk = await crypto.subtle.exportKey("jwk", keyPair.publicKey);
   try {
-    localStorage.setItem(
+    kvSet(
       SIGNING_KEYPAIR_STORAGE_KEY,
       JSON.stringify({ v: 1, created_at: new Date().toISOString(), privateJwk, publicJwk })
     );
