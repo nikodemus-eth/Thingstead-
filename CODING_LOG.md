@@ -169,3 +169,38 @@ P0(5), P1(4), P2(4), P3(4), P4(5), P5(5), P6(6), P7(7) = 40 artifacts total (39 
 ### Test results
 - 526 unit tests pass (40 test files), 0 failures
 - Build and lint not affected (polyfill is test-only)
+
+---
+
+## 2026-03-17: localStorage → Client-Side SQLite Migration
+
+### What was done
+Migrated all `cpmai-*` storage from `localStorage` to an in-memory SQLite database backed by `@sqlite.org/sqlite-wasm` (browser) and `better-sqlite3` (Node/tests). This eliminates the ~5 MB localStorage quota ceiling and provides transactional atomicity for multi-key writes.
+
+**New files:**
+- `src/utils/sqliteDb.js` — Core SQLite KV module. Exports `initDb()`, `getDb()`, `kvGet`, `kvSet`, `kvDelete`, `kvClear`, `kvSetMany`, `resetDb`, `persistToIndexedDB`. Uses `better-sqlite3` in Node, `@sqlite.org/sqlite-wasm` in browser. Includes one-time localStorage → SQLite migration for `cpmai-*` keys.
+- `src/utils/sqliteDb.test.js` — 11 tests covering CRUD, atomicity (transaction rollback on NOT NULL violation), resetDb, and localStorage migration.
+- `docs/superpowers/specs/2026-03-17-localstorage-to-sqlite-design.md` — Full design spec.
+- `docs/superpowers/plans/2026-03-17-localstorage-to-sqlite.md` — 10-task implementation plan.
+
+**Modified files:**
+- `package.json` — Added `@sqlite.org/sqlite-wasm` (dependency) and `better-sqlite3` (devDependency).
+- `src/utils/storage.js` — Replaced all internal `localStorage` calls with `kvGet`/`kvSet`/`kvDelete`/`kvSetMany`. Removed legacy crash-recovery TX_KEY pattern (replaced by SQLite transactions). `getStorageUsage()` now queries SQLite with a 50 MB estimate.
+- `src/utils/projectIntegrity.js` — Replaced `localStorage.getItem`/`setItem` for signing keypair with `kvGet`/`kvSet`.
+- `src/main.jsx` — Wrapped app render in `initDb().then(...)` with loading and error fallback states.
+- `src/test/setup.js` — Added `initDb({ persistToIndexedDB: false })` in `beforeAll` and `resetDb()` in `beforeEach` for test isolation.
+- `vite.config.js` — Added `optimizeDeps.exclude` for `@sqlite.org/sqlite-wasm`, `assetsInclude` for `.wasm`, and COOP/COEP response headers for SharedArrayBuffer support.
+
+**Intentionally unchanged:**
+- `src/utils/lanSync.js` — Stays on `localStorage` for cross-tab BroadcastChannel synchronization (uses `thingstead:disableLanSync` flag, not `cpmai-*` data).
+
+### Key decisions
+- **Synchronous in-memory adapter**: SQLite runs entirely in-memory with synchronous reads/writes. This means zero changes to any consumer of `storage.js` — all existing call signatures remain identical.
+- **Environment branching**: `IS_NODE` detection picks `better-sqlite3` for tests and `@sqlite.org/sqlite-wasm` for browser. Same SQL underneath.
+- **Automatic one-time migration**: On first `initDb()`, all `cpmai-*` keys are copied from localStorage to SQLite, then removed from localStorage. Migration is idempotent on re-init.
+- **Transaction-based atomicity**: `kvSetMany` uses `db.transaction()` instead of the old TX_KEY crash-recovery pattern. Partial failures roll back automatically.
+- **50 MB estimate**: Conservative IndexedDB limit estimate (up from 5 MB localStorage limit) in `getStorageUsage()`.
+
+### Test results
+- 537 unit tests pass (41 test files, +11 new sqliteDb tests), 0 failures
+- Production build succeeds (WASM binary bundled at ~860 KB)

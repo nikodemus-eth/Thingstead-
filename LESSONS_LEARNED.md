@@ -82,3 +82,31 @@
 - The test setup file's defensive check (`if (localStorage?.clear)`) silently skipped cleanup but didn't prevent tests from crashing when they called `localStorage.clear()` directly
 - Fix: polyfill a full `Map`-backed `localStorage` in `src/test/setup.js` when the native one is broken. This is test-only code and doesn't affect production builds
 - General principle: **test setup files should guarantee the environment contract**, not just guard against missing features. If a test expects `localStorage.clear()`, setup must ensure it exists
+
+## Client-Side SQLite Migration
+
+### Synchronous In-Memory Adapter Pattern
+- Running SQLite entirely in-memory with synchronous reads/writes means **zero consumer changes** — all existing `storage.js` callers work identically
+- The one async operation is `initDb()` (loading WASM binary), which happens once at app startup before any React render
+- Persistence to IndexedDB is fire-and-forget via debounced serialization — reads never hit IndexedDB
+
+### Environment Branching for Test vs Browser
+- `better-sqlite3` (native Node binding) in tests vs `@sqlite.org/sqlite-wasm` in browser — same SQL, same synchronous API shape
+- Detection via `typeof process !== "undefined" && process.versions?.node` is reliable and doesn't need build-time flags
+- This avoids needing WASM loading in the test environment, which would add latency and complexity to every test run
+
+### Migration from localStorage Must Be Idempotent
+- The migration reads all `cpmai-*` keys from localStorage, writes them to SQLite, then deletes from localStorage
+- Running `initDb()` again (e.g., page refresh) must not crash if keys are already gone from localStorage
+- Test: verifying migration works, then re-running `initDb()` confirms idempotency
+
+### Transaction-Based Atomicity Replaces Crash Recovery
+- The old `TX_KEY` pattern wrote a journal key to localStorage before multi-key updates, then cleaned up on success — crash recovery checked for the journal on next load
+- SQLite's built-in `db.transaction()` provides true ACID atomicity with automatic rollback — simpler, more reliable, and no orphaned journal keys
+- `kvSetMany` wraps all inserts in a single transaction; a NOT NULL violation on any entry rolls back all changes
+
+### Vite WASM Configuration
+- `@sqlite.org/sqlite-wasm` must be excluded from Vite's dependency optimizer (`optimizeDeps.exclude`) — it ships pre-built WASM that can't be ESM-optimized
+- `.wasm` files need `assetsInclude` so Vite serves them with correct MIME types
+- Cross-origin isolation headers (COOP/COEP) are required for `SharedArrayBuffer`, which the WASM module uses for OPFS persistence
+- `better-sqlite3` warnings in production build (`fs`/`path` externalized) are harmless — the `IS_NODE` branch is dead code in the browser
