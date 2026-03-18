@@ -3,7 +3,25 @@ import react from "@vitejs/plugin-react";
 import process from "node:process";
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    // Cross-origin isolation headers required by @sqlite.org/sqlite-wasm
+    // for SharedArrayBuffer / OPFS support.
+    {
+      name: "configure-response-headers",
+      configureServer(server) {
+        server.middlewares.use((_req, res, next) => {
+          res.setHeader("Cross-Origin-Embedder-Policy", "require-corp");
+          res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
+          next();
+        });
+      },
+    },
+  ],
+  optimizeDeps: {
+    exclude: ["@sqlite.org/sqlite-wasm"],
+  },
+  assetsInclude: ["**/*.wasm"],
   build: {
     rollupOptions: {
       output: {
