@@ -1,5 +1,21 @@
 # Coding Log — Thingstead+
 
+## 2026-03-19: Optimization & Corrections Pass
+
+### What was done
+Executed 16-task optimization plan based on exhaustive codebase analysis (25 findings).
+
+**Critical fix:** `getStorageUsage()` called `getDb().prepare()` — crashes in the browser. Replaced with `kvGetStorageBytes()` using cross-driver adapter.
+
+**High fix:** AAT gate checks were never called from the runtime. Integrated into `gateEvaluator.js` — CTL checks now run automatically for AGENT_AUTOMATION track projects.
+
+**Medium fixes:** Null guard on `runAatPhaseChecks`, type guards in `checkT7`, adversarial_tests minimum_count validation, orphaned result detection, `policy.aat` moved into `trackPolicies.js` policyOverrides.
+
+### Test results
+- 752 tests pass (51 files), 0 failures
+
+---
+
 ## 2026-03-19: Agent Automation Track (AAT) Implementation
 
 ### What was done

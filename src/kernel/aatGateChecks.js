@@ -15,40 +15,63 @@
 // ---------------------------------------------------------------------------
 
 export const AAT_PHASE_REQUIREMENTS = Object.freeze({
-  1: ["aat.agent-charter.v1", "aat.policy-card.v1"],
-  2: ["aat.context-surface.v1"],
-  3: ["aat.interface-contract.v1"],
-  4: ["aat.capability-map.v1", "aat.inference-routing.v1"],
-  5: ["aat.validation-plan.v1", "aat.adversarial-test-pack.v1"],
-  6: ["aat.orchestration-graph.v1", "aat.deployment-profile.v1"],
-  7: ["aat.runtime-integrity-profile.v1"],
+  1: Object.freeze(["aat.agent-charter.v1", "aat.policy-card.v1"]),
+  2: Object.freeze(["aat.context-surface.v1"]),
+  3: Object.freeze(["aat.interface-contract.v1"]),
+  4: Object.freeze(["aat.capability-map.v1", "aat.inference-routing.v1"]),
+  5: Object.freeze(["aat.validation-plan.v1", "aat.adversarial-test-pack.v1"]),
+  6: Object.freeze(["aat.orchestration-graph.v1", "aat.deployment-profile.v1"]),
+  7: Object.freeze(["aat.runtime-integrity-profile.v1"]),
 });
 
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
 
+/**
+ * @param {Object} phase
+ * @param {string} templateId
+ * @returns {Object|null}
+ */
 function getFieldValues(phase, templateId) {
   const artifact = phase.artifacts.find((a) => a.template_id === templateId);
   return artifact?.field_values ?? null;
 }
 
+/**
+ * @param {string[]} a
+ * @param {string[]} b
+ * @returns {string[]}
+ */
 function intersection(a, b) {
   const bSet = new Set(b);
   return a.filter((x) => bSet.has(x));
 }
 
+/**
+ * Safely check if value is a non-null object.
+ * @param {*} value
+ * @returns {boolean}
+ */
+function isObject(value) {
+  return typeof value === "object" && value !== null;
+}
+
 // ---------------------------------------------------------------------------
 // Per-phase CTL checks
+//
+// All checkers take (phase, project) for a uniform dispatch signature.
+// T1-T3 do not currently use `project` but accept it for consistency
+// and forward-compatibility with cross-phase checks.
 // ---------------------------------------------------------------------------
 
 /**
  * T1: Agent Charter + Policy Card cross-validation.
- * - Mission statement present
- * - Non-goals and restricted actions defined
- * - No overlap between allow_tools and deny_tools
+ * @param {Object} phase
+ * @param {Object} _project - Unused; accepted for uniform signature.
+ * @returns {string[]}
  */
-function checkT1(phase) {
+function checkT1(phase, _project) {
   const errors = [];
   const charter = getFieldValues(phase, "aat.agent-charter.v1");
   const policy = getFieldValues(phase, "aat.policy-card.v1");
@@ -74,11 +97,11 @@ function checkT1(phase) {
 
 /**
  * T2: Context Surface validation.
- * - Approved sources defined
- * - Context window token limit is a positive integer
- * - excluded_data_classes present
+ * @param {Object} phase
+ * @param {Object} _project - Unused; accepted for uniform signature.
+ * @returns {string[]}
  */
-function checkT2(phase) {
+function checkT2(phase, _project) {
   const errors = [];
   const context = getFieldValues(phase, "aat.context-surface.v1");
 
@@ -99,10 +122,11 @@ function checkT2(phase) {
 
 /**
  * T3: Interface Contract validation.
- * - input_schema and output_schema present
- * - reject_if_output_schema_invalid must be true
+ * @param {Object} phase
+ * @param {Object} _project - Unused; accepted for uniform signature.
+ * @returns {string[]}
  */
-function checkT3(phase) {
+function checkT3(phase, _project) {
   const errors = [];
   const contract = getFieldValues(phase, "aat.interface-contract.v1");
 
@@ -119,9 +143,9 @@ function checkT3(phase) {
 
 /**
  * T4: Capability Mapping + Inference Routing cross-validation.
- * - Every capability has a route
- * - No capability uses a denied tool (cross-check with T1 Policy Card)
- * - Reasoning capabilities have valid routing
+ * @param {Object} phase
+ * @param {Object} project - Needed for T1 Policy Card cross-check.
+ * @returns {string[]}
  */
 function checkT4(phase, project) {
   const errors = [];
@@ -177,9 +201,9 @@ function checkT4(phase, project) {
 
 /**
  * T5: Agent Validation + Adversarial Test Pack.
- * - Test class minimums met
- * - Adversarial tests required by policy
- * - No critical adversarial failures
+ * @param {Object} phase
+ * @param {Object} project - Needed for policy.aat checks.
+ * @returns {string[]}
  */
 function checkT5(phase, project) {
   const errors = [];
@@ -191,8 +215,9 @@ function checkT5(phase, project) {
 
   const tests = validationPlan.test_classes ?? {};
   const advTests = adversarial.tests ?? [];
+  const requireAdversarial = project.policy?.aat?.require_adversarial_tests;
 
-  if (project.policy?.aat?.require_adversarial_tests && advTests.length === 0) {
+  if (requireAdversarial && advTests.length === 0) {
     errors.push("Adversarial tests are required by policy.");
   }
 
@@ -205,13 +230,26 @@ function checkT5(phase, project) {
   if ((tests.policy_tests?.minimum_count ?? 0) < 1) {
     errors.push("policy_tests minimum_count must be >= 1.");
   }
+  // Task 6: Also validate adversarial_tests minimum_count when policy requires them.
+  if (requireAdversarial && (tests.adversarial_tests?.minimum_count ?? 0) < 1) {
+    errors.push("adversarial_tests minimum_count must be >= 1 when required by policy.");
+  }
 
   // Critical adversarial failures block the gate
-  const criticalFailed = (adversarial.results ?? []).filter(
+  const testIdSet = new Set(advTests.map((t) => t.test_id));
+  const results = adversarial.results ?? [];
+
+  const criticalFailed = results.filter(
     (r) => r.status === "fail" && advTests.find((t) => t.test_id === r.test_id)?.severity === "critical"
   );
   if (criticalFailed.length > 0) {
     errors.push(`Critical adversarial failures: ${criticalFailed.map((r) => r.test_id).join(", ")}`);
+  }
+
+  // Task 7: Detect orphaned results (result test_ids with no matching test definition).
+  const orphaned = results.filter((r) => !testIdSet.has(r.test_id));
+  if (orphaned.length > 0) {
+    errors.push(`Orphaned adversarial results (no matching test definition): ${orphaned.map((r) => r.test_id).join(", ")}`);
   }
 
   return errors;
@@ -219,11 +257,9 @@ function checkT5(phase, project) {
 
 /**
  * T6: Orchestration Graph + Deployment Profile.
- * - Nodes defined
- * - Failure behavior defined
- * - Identity binding required
- * - Production human attestation enforced by policy
- * - Persistent memory policy enforcement
+ * @param {Object} phase
+ * @param {Object} project - Needed for policy.aat checks.
+ * @returns {string[]}
  */
 function checkT6(phase, project) {
   const errors = [];
@@ -262,9 +298,9 @@ function checkT6(phase, project) {
 
 /**
  * T7: Runtime Integrity Profile.
- * - Telemetry events defined
- * - Drift detection enabled with thresholds
- * - Integrity actions (revalidation, quarantine) defined
+ * @param {Object} phase
+ * @param {Object} project - Needed for policy.aat checks.
+ * @returns {string[]}
  */
 function checkT7(phase, project) {
   const errors = [];
@@ -273,19 +309,24 @@ function checkT7(phase, project) {
   if (!runtime) { errors.push("Missing Runtime Integrity Profile."); return errors; }
 
   if (project.policy?.aat?.require_runtime_integrity) {
-    if (!Array.isArray(runtime.telemetry?.required_events) || runtime.telemetry.required_events.length === 0) {
+    // Task 5: Type guards — ensure sub-objects are actually objects before property access.
+    const telemetry = isObject(runtime.telemetry) ? runtime.telemetry : null;
+    const drift = isObject(runtime.drift_detection) ? runtime.drift_detection : null;
+    const actions = isObject(runtime.integrity_actions) ? runtime.integrity_actions : null;
+
+    if (!Array.isArray(telemetry?.required_events) || telemetry.required_events.length === 0) {
       errors.push("telemetry.required_events must be non-empty.");
     }
-    if (runtime.drift_detection?.enabled !== true) {
+    if (drift?.enabled !== true) {
       errors.push("drift_detection.enabled must be true.");
     }
-    if (!runtime.drift_detection?.thresholds || Object.keys(runtime.drift_detection.thresholds).length === 0) {
+    if (!isObject(drift?.thresholds) || Object.keys(drift.thresholds).length === 0) {
       errors.push("drift_detection.thresholds must be defined.");
     }
-    if (!Array.isArray(runtime.integrity_actions?.revalidation_trigger_on)) {
+    if (!Array.isArray(actions?.revalidation_trigger_on)) {
       errors.push("integrity_actions.revalidation_trigger_on must be present.");
     }
-    if (!Array.isArray(runtime.integrity_actions?.quarantine_on)) {
+    if (!Array.isArray(actions?.quarantine_on)) {
       errors.push("integrity_actions.quarantine_on must be present.");
     }
   }
@@ -297,7 +338,7 @@ function checkT7(phase, project) {
 // Public API
 // ---------------------------------------------------------------------------
 
-const PHASE_CHECKERS = {
+const PHASE_CHECKERS = Object.freeze({
   1: checkT1,
   2: checkT2,
   3: checkT3,
@@ -305,7 +346,7 @@ const PHASE_CHECKERS = {
   5: checkT5,
   6: checkT6,
   7: checkT7,
-};
+});
 
 /**
  * Runs AAT-specific CTL checks for a given phase.
@@ -315,6 +356,9 @@ const PHASE_CHECKERS = {
  * @returns {string[]} Array of error messages. Empty = all checks passed.
  */
 export function runAatPhaseChecks(phase, project) {
+  // Task 3: Null guard.
+  if (!phase) return ["Phase is null or undefined."];
+
   const checker = PHASE_CHECKERS[phase.id];
   if (!checker) return [`Unknown AAT phase: ${phase.id}`];
   return checker(phase, project);

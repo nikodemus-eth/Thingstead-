@@ -15,9 +15,14 @@ import { createBoundedSummarizationAgentSeed } from "../plans/aat/seeds/bounded-
 // Helpers
 // ---------------------------------------------------------------------------
 
-/** Returns a fully valid seed project with all AAT policy flags enabled. */
+/** Returns a fully valid seed project with all AAT policy flags enabled.
+ *  Deep-copies the policy so tests can mutate aat.* flags freely. */
 function validProject() {
-  return createBoundedSummarizationAgentSeed({ ownerId: "owner:redteam" });
+  const project = createBoundedSummarizationAgentSeed({ ownerId: "owner:redteam" });
+  // The compiled policy is frozen by compilePolicyForTrack. Tests need to
+  // mutate policy.aat.* for adversarial scenarios, so we deep-copy.
+  project.policy = JSON.parse(JSON.stringify(project.policy));
+  return project;
 }
 
 /** Finds a phase by id in a project. */

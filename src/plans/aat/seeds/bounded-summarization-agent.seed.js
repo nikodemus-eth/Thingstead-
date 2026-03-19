@@ -28,16 +28,8 @@ export function createBoundedSummarizationAgentSeed({
   const deviceId = ownerId?.replace("owner:", "") || "seed";
   const project = buildNewAatProject(projectName, deviceId, governanceMode);
 
-  // Apply AAT policy extension
-  project.policy.aat = {
-    pattern_type: "agent",
-    require_policy_card: true,
-    require_inference_routes: true,
-    require_adversarial_tests: true,
-    require_runtime_integrity: true,
-    prod_requires_human_attestation: true,
-    allow_persistent_memory: false,
-  };
+  // AAT policy extension (aat.* fields) is now applied by compilePolicyForTrack
+  // via trackPolicies.js — no manual mutation needed.
 
   // --- T1: Agent Charter ---
   setFieldValues(project, 1, "aat.agent-charter.v1", {

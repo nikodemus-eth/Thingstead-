@@ -1,6 +1,6 @@
 import { validatePhaseStructure } from "../validationUtils.js";
 
-const AAT_PHASE_NAMES = [
+const AAT_PHASE_NAMES = Object.freeze([
   "agent charter",
   "context surface",
   "interface contracts",
@@ -8,7 +8,7 @@ const AAT_PHASE_NAMES = [
   "agent validation",
   "orchestration",
   "runtime integrity",
-];
+]);
 
 export function validateAatProfile(project, ctx = {}) {
   validatePhaseStructure(project, ctx, {

@@ -1,5 +1,5 @@
 import { migrateProject } from "../migrations/index.js";
-import { kvGet, kvSet, kvDelete, kvSetMany, getDb } from "./sqliteDb.js";
+import { kvGet, kvSet, kvDelete, kvSetMany, kvGetStorageBytes } from "./sqliteDb.js";
 
 const PROJECT_INDEX_KEY = "cpmai-project-index";
 const SETTINGS_KEY = "cpmai-settings";
@@ -98,12 +98,7 @@ export function deleteProjectAndIndex(projectId, index) {
  */
 export function getStorageUsage() {
   try {
-    const row = getDb()
-      .prepare(
-        "SELECT COALESCE(SUM((LENGTH(key) + LENGTH(value)) * 2), 0) AS total_bytes FROM kv WHERE key LIKE 'cpmai-%'"
-      )
-      .get();
-    const totalBytes = row?.total_bytes ?? 0;
+    const totalBytes = kvGetStorageBytes();
     const estimatedLimitBytes = 50 * 1024 * 1024; // 50MB conservative IndexedDB estimate
     const usagePercent = Math.round((totalBytes / estimatedLimitBytes) * 100);
     return {

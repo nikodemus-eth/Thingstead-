@@ -10,7 +10,8 @@
  */
 
 import { isArtifactWaived, isArtifactComplete } from "./artifactEvaluator.js";
-import { GateMode, GateEnforcementLevel } from "./governanceTracks.js";
+import { GateMode, GateEnforcementLevel, GovernanceTrack } from "./governanceTracks.js";
+import { runAatPhaseChecks } from "./aatGateChecks.js";
 
 /**
  * Determines if a phase gate is ready for decision.
@@ -24,9 +25,12 @@ import { GateMode, GateEnforcementLevel } from "./governanceTracks.js";
  *   When provided, enables track-aware gate evaluation:
  *   - ITERATIVE + RELEASE_BASED: iterative-phase gates are always ready.
  *   - All other combinations: standard sequential evaluation.
- * @returns {boolean} True if all gate-blocking artifacts are complete or waived.
+ * @param {Object} [project] - The full project object. Required for track-specific
+ *   CTL checks (e.g., AAT cross-phase validation). Optional for backward compatibility.
+ * @returns {boolean} True if all gate-blocking artifacts are complete or waived
+ *   AND any track-specific CTL checks pass.
  */
-export function isGateReady(phase, resolveTemplate, policy, trackPolicy) {
+export function isGateReady(phase, resolveTemplate, policy, trackPolicy, project) {
   // Track-aware: iterative phases with release-based enforcement are always ready.
   if (
     trackPolicy &&
@@ -38,12 +42,22 @@ export function isGateReady(phase, resolveTemplate, policy, trackPolicy) {
     return true;
   }
 
-  // Standard sequential evaluation.
+  // Standard sequential evaluation: all gate-blocking artifacts must be complete or waived.
   const artifacts = phase?.artifacts || [];
   const blocking = artifacts.filter((artifact) => artifact.isGateBlocking);
-  return blocking.every((artifact) => {
+  const allComplete = blocking.every((artifact) => {
     if (isArtifactWaived(artifact, policy)) return true;
     const { template, binding } = resolveTemplate(phase, artifact);
     return isArtifactComplete(artifact, template, binding, policy);
   });
+
+  if (!allComplete) return false;
+
+  // Track-specific CTL checks: run after generic completeness passes.
+  if (project?.track === GovernanceTrack.AGENT_AUTOMATION) {
+    const ctlErrors = runAatPhaseChecks(phase, project);
+    if (ctlErrors.length > 0) return false;
+  }
+
+  return true;
 }

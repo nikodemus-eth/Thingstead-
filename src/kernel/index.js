@@ -73,6 +73,9 @@ export {
 // Gate evaluation (read-only analysis)
 export { isGateReady } from "./gateEvaluator.js";
 
+// AAT-specific gate checks (read-only analysis)
+export { runAatPhaseChecks, getRequiredTemplatesForPhase } from "./aatGateChecks.js";
+
 // Phase state machine (read-only analysis)
 export { computePhaseState } from "./stateMachine.js";
 

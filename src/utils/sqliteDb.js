@@ -280,8 +280,22 @@ export function kvDelete(key) {
 }
 
 export function kvClear() {
+  // Parameter-free exec is compatible across both drivers — no adapter needed.
   db.exec("DELETE FROM kv");
   db.exec("DELETE FROM meta");
+}
+
+/**
+ * Returns the total estimated byte usage for cpmai-* keys.
+ * Uses the cross-driver adapter to work in both Node and browser.
+ *
+ * @returns {number} Total bytes (0 if query fails or DB is empty).
+ */
+export function kvGetStorageBytes() {
+  const row = dbGetRow(
+    "SELECT COALESCE(SUM((LENGTH(key) + LENGTH(value)) * 2), 0) AS total_bytes FROM kv WHERE key LIKE 'cpmai-%'"
+  );
+  return row?.total_bytes ?? 0;
 }
 
 export function kvSetMany(entries) {
@@ -296,6 +310,7 @@ export function kvSetMany(entries) {
 export function resetDb() {
   if (!db) return;
   clearStmtCache();
+  // Parameter-free exec is compatible across both drivers — no adapter needed.
   db.exec("DELETE FROM kv");
   db.exec("DELETE FROM meta");
 }

@@ -82,6 +82,15 @@ const TRACK_CONFIGS = Object.freeze({
           core: Object.freeze({ rationale_min_length: 80 }),
         }),
       }),
+      aat: Object.freeze({
+        pattern_type: "agent",
+        require_policy_card: true,
+        require_inference_routes: true,
+        require_adversarial_tests: true,
+        require_runtime_integrity: true,
+        prod_requires_human_attestation: true,
+        allow_persistent_memory: false,
+      }),
     }),
   }),
 });
