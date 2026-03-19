@@ -12,6 +12,7 @@
 import { isArtifactWaived, isArtifactComplete } from "./artifactEvaluator.js";
 import { GateMode, GateEnforcementLevel, GovernanceTrack } from "./governanceTracks.js";
 import { runAatPhaseChecks } from "./aatGateChecks.js";
+import { runActPhaseChecks } from "./actGateChecks.js";
 
 /**
  * Determines if a phase gate is ready for decision.
@@ -56,6 +57,10 @@ export function isGateReady(phase, resolveTemplate, policy, trackPolicy, project
   // Track-specific CTL checks: run after generic completeness passes.
   if (project?.track === GovernanceTrack.AGENT_AUTOMATION) {
     const ctlErrors = runAatPhaseChecks(phase, project);
+    if (ctlErrors.length > 0) return false;
+  }
+  if (project?.plan?.id === "act") {
+    const ctlErrors = runActPhaseChecks(phase, project);
     if (ctlErrors.length > 0) return false;
   }
 
