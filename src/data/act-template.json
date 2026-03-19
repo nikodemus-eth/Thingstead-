@@ -1,0 +1,187 @@
+{
+  "phases": [
+    {
+      "id": 0,
+      "name": "Intent Definition",
+      "code": "T0",
+      "color": { "bg": "#0D1B2A", "text": "#E0E0E0", "riskColor": "Midnight" },
+      "artifacts": [
+        {
+          "name": "Intent Definition",
+          "category": "core",
+          "isGateBlocking": true,
+          "templateSlug": "act.intent-definition.v1",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" },
+          "fields": [
+            { "fieldId": "agent_name", "label": "Agent Name", "type": "string", "required": true },
+            { "fieldId": "agent_purpose", "label": "Agent Purpose", "type": "text", "required": true },
+            { "fieldId": "control_boundary", "label": "Control Boundary", "type": "text", "required": true },
+            { "fieldId": "success_metrics", "label": "Success Metrics", "type": "array", "required": false },
+            { "fieldId": "sovereignty_requirements", "label": "Sovereignty Requirements", "type": "object", "required": true }
+          ]
+        },
+        {
+          "name": "Authority Model",
+          "category": "core",
+          "isGateBlocking": true,
+          "templateSlug": "act.authority-model.v1",
+          "rationale_policy": { "required": true, "min_length": 50, "required_for_gate_blocking": true, "quality_mode": "strict" },
+          "fields": [
+            { "fieldId": "allowed_actions", "label": "Allowed Actions", "type": "array", "required": true },
+            { "fieldId": "restricted_actions", "label": "Restricted Actions", "type": "array", "required": true },
+            { "fieldId": "escalation_conditions", "label": "Escalation Conditions", "type": "array", "required": false },
+            { "fieldId": "max_autonomy_level", "label": "Max Autonomy Level", "type": "string", "required": false }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "name": "Control Plane Design",
+      "code": "T1",
+      "color": { "bg": "#1B2838", "text": "#E0E0E0", "riskColor": "Steel" },
+      "artifacts": [
+        {
+          "name": "Control Plane Spec",
+          "category": "core",
+          "isGateBlocking": true,
+          "templateSlug": "act.control-plane-spec.v1",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" },
+          "fields": [
+            { "fieldId": "slm_provider", "label": "SLM Provider", "type": "string", "required": true },
+            { "fieldId": "slm_constraints", "label": "SLM Constraints", "type": "object", "required": false },
+            { "fieldId": "routing_rules", "label": "Routing Rules", "type": "array", "required": true },
+            { "fieldId": "escalation_thresholds", "label": "Escalation Thresholds", "type": "object", "required": true },
+            { "fieldId": "fallback_behavior", "label": "Fallback Behavior", "type": "string", "required": true }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Capability Mapping",
+      "code": "T2",
+      "color": { "bg": "#1A3A4A", "text": "#E0E0E0", "riskColor": "Teal" },
+      "artifacts": [
+        {
+          "name": "Capability Map",
+          "category": "core",
+          "isGateBlocking": true,
+          "templateSlug": "act.capability-map.v1",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" },
+          "fields": [
+            { "fieldId": "capabilities", "label": "Capabilities", "type": "array", "required": true },
+            { "fieldId": "provider_bindings", "label": "Provider Bindings", "type": "array", "required": true },
+            { "fieldId": "acds_routing", "label": "ACDS Routing", "type": "object", "required": false }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Policy & Governance Binding",
+      "code": "T3",
+      "color": { "bg": "#2A1A3A", "text": "#E0E0E0", "riskColor": "Plum" },
+      "artifacts": [
+        {
+          "name": "Policy Pack",
+          "category": "core",
+          "isGateBlocking": true,
+          "templateSlug": "act.policy-pack.v1",
+          "rationale_policy": { "required": true, "min_length": 50, "required_for_gate_blocking": true, "quality_mode": "strict" },
+          "fields": [
+            { "fieldId": "policies", "label": "Policies", "type": "array", "required": true },
+            { "fieldId": "local_first_policy", "label": "Local-First Policy", "type": "object", "required": false },
+            { "fieldId": "sensitivity_guard", "label": "Sensitivity Guard", "type": "object", "required": false },
+            { "fieldId": "escalation_control", "label": "Escalation Control", "type": "object", "required": false }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Execution Graph",
+      "code": "T4",
+      "color": { "bg": "#3A2A1A", "text": "#E0E0E0", "riskColor": "Bronze" },
+      "artifacts": [
+        {
+          "name": "Execution Graph",
+          "category": "core",
+          "isGateBlocking": true,
+          "templateSlug": "act.execution-graph.v1",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" },
+          "fields": [
+            { "fieldId": "nodes", "label": "Nodes", "type": "array", "required": true },
+            { "fieldId": "edges", "label": "Edges", "type": "array", "required": true },
+            { "fieldId": "entry_point", "label": "Entry Point", "type": "string", "required": true },
+            { "fieldId": "failure_paths", "label": "Failure Paths", "type": "array", "required": false }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Validation",
+      "code": "T5",
+      "color": { "bg": "#1A3A2A", "text": "#E0E0E0", "riskColor": "Forest" },
+      "artifacts": [
+        {
+          "name": "Validation Plan",
+          "category": "core",
+          "isGateBlocking": true,
+          "templateSlug": "act.validation-plan.v1",
+          "rationale_policy": { "required": true, "min_length": 50, "required_for_gate_blocking": true, "quality_mode": "strict" },
+          "fields": [
+            { "fieldId": "test_classes", "label": "Test Classes", "type": "object", "required": true },
+            { "fieldId": "acceptance_criteria", "label": "Acceptance Criteria", "type": "array", "required": false }
+          ]
+        },
+        {
+          "name": "Adversarial Test Pack",
+          "category": "core",
+          "isGateBlocking": true,
+          "templateSlug": "act.adversarial-test-pack.v1",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" },
+          "fields": [
+            { "fieldId": "tests", "label": "Tests", "type": "array", "required": true },
+            { "fieldId": "results", "label": "Results", "type": "array", "required": false }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Deployment",
+      "code": "T6",
+      "color": { "bg": "#3A1A1A", "text": "#E0E0E0", "riskColor": "Crimson" },
+      "artifacts": [
+        {
+          "name": "Deployment Profile",
+          "category": "core",
+          "isGateBlocking": true,
+          "templateSlug": "act.deployment-profile.v1",
+          "rationale_policy": { "required": true, "min_length": 50, "required_for_gate_blocking": true, "quality_mode": "strict" },
+          "fields": [
+            { "fieldId": "deployment_mode", "label": "Deployment Mode", "type": "string", "required": true },
+            { "fieldId": "local_config", "label": "Local Config", "type": "object", "required": false },
+            { "fieldId": "hybrid_config", "label": "Hybrid Config", "type": "object", "required": false },
+            { "fieldId": "rollback_strategy", "label": "Rollback Strategy", "type": "string", "required": false },
+            { "fieldId": "activation_gate", "label": "Activation Gate", "type": "object", "required": false }
+          ]
+        },
+        {
+          "name": "Runtime Integrity Profile",
+          "category": "core",
+          "isGateBlocking": true,
+          "templateSlug": "act.runtime-integrity-profile.v1",
+          "rationale_policy": { "required": true, "min_length": 50, "required_for_gate_blocking": true, "quality_mode": "strict" },
+          "fields": [
+            { "fieldId": "telemetry", "label": "Telemetry", "type": "object", "required": false },
+            { "fieldId": "drift_detection", "label": "Drift Detection", "type": "object", "required": true },
+            { "fieldId": "integrity_actions", "label": "Integrity Actions", "type": "object", "required": false }
+          ]
+        }
+      ]
+    }
+  ]
+}
