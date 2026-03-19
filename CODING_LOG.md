@@ -1,5 +1,47 @@
 # Coding Log — Thingstead+
 
+## 2026-03-19: Governed Rationale — Cross-Track Enforcement
+
+### What was done
+Made rationale a first-class governed field in the DASL/CTL pipeline. Rationale is now structurally defined, validated at completion time, evaluated during gate readiness, and reported in GateProof — across all four plan families.
+
+**New files:**
+- `src/kernel/rationaleEvaluator.js` — Deterministic quality checks (basic/strict modes, placeholder blacklist, heading-only detection)
+- `src/kernel/rationaleEvaluator.test.js` — 17 tests for evaluator
+- `src/kernel/rationaleGovernance.test.js` — 14 cross-track tests (AAT, Waterfall, Agile, CPMAI)
+
+**Modified files (kernel):**
+- `src/kernel/artifactEvaluator.js` — `isArtifactComplete` now checks `rationale_policy`; new `evaluateArtifactRationale` export
+- `src/kernel/gateProof.js` — Artifact snapshots include `rationaleRequired/Present/Valid/Mode/Messages`
+- `src/kernel/index.js` — Exports `evaluateArtifactRationale`, `evaluateRationale`, `defaultAatRationalePolicy`
+
+**Modified files (templates):**
+- `src/data/aat-template.json` — All 11 artifacts carry `rationale_policy` (4 strict)
+- `src/data/pmi-waterfall-template.json` — 28 artifacts with `rationale_policy` (8 strict)
+- `src/data/pmi-agile-template.json` — 24 artifacts with `rationale_policy` (6 strict)
+- `src/data/cpmai-template.json` — 30 artifacts with `rationale_policy` (6 strict)
+
+**Modified files (builders):**
+- `src/plans/buildUtils.js` — Passes `rationale_policy` from template data to built artifacts
+- `src/plans/cpmai/index.js` — CPMAI builder now passes `rationale_policy` through
+
+**Modified files (UI/guidance):**
+- `src/utils/rationaleGuidance.js` — Section ID keys fixed to underscores matching UI definitions
+- `src/components/ArtifactEditor.jsx` — Per-section guided steps for AAT; section-aware guidance lookup
+- `src/plans/aat/seeds/bounded-summarization-agent.seed.js` — Seed artifacts include rationale text
+
+### Key decisions
+- `rationale_policy` lives on the artifact (not the template registry) because AAT artifacts don't resolve to CPMAI templates
+- The evaluator reads `rationale_policy` from template OR artifact — whichever has it
+- Strict mode (min 50 chars, placeholder rejection) applied to high-risk artifacts: business case, charter, model selection, deployment approval, etc.
+- Basic mode (min 30 chars) for standard gate-blocking and core artifacts
+- Supplemental artifacts have no rationale_policy
+
+### Test results
+- 793 tests pass (54 files), 0 failures
+
+---
+
 ## 2026-03-19: Rationale Guidance Content Layer
 
 ### What was done

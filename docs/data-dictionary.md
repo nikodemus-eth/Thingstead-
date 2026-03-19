@@ -201,6 +201,21 @@ The root entity. Stored as a single JSON blob at `cpmai-project-{id}`.
 | `assigned_to` | string | | Actor assignment |
 | `notes` | string | | Freeform notes |
 | `comments` | Comment[] | | Discussion thread |
+| `rationale_policy` | RationalePolicy \| undefined | | Governed rationale requirements (from template data) |
+
+### RationalePolicy
+
+Per-artifact rationale governance. Set on artifacts via template data during project build.
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `required` | boolean | ✓ | Whether rationale must be non-empty |
+| `min_length` | number | ✓ | Minimum non-whitespace characters |
+| `required_for_gate_blocking` | boolean | ✓ | Whether this policy affects gate readiness |
+| `quality_mode` | `"basic"` \| `"strict"` | ✓ | Validation strictness level |
+
+**Basic mode**: non-empty, minimum length, not only whitespace, not heading-only.
+**Strict mode**: basic + placeholder blacklist rejection (`n/a`, `tbd`, `todo`, `none`, `same as above`, `ok`, `because needed`, `required`).
 
 ### WaiverRecord
 

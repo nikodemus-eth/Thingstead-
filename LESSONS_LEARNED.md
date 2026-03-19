@@ -205,3 +205,15 @@
 - Rationale guidance is content, not logic — it belongs in a separate registry (`rationaleGuidance.js`) keyed by `templateId/sectionId`, not hardcoded in components
 - The fallback pattern (section-specific → baseline) keeps the system extensible without requiring every template to define custom guidance
 - Each guidance block has three parts: WHY THIS MATTERS, WHAT GOOD LOOKS LIKE, GATE READINESS — this structure is consistent across all contexts (artifact rationale, waiver rationale, gate decision attestation)
+
+### Governed Rationale as a First-Class Field
+- Rationale governance must be on the artifact (`rationale_policy`), not only the template, because some tracks (AAT) don't resolve to template registry entries
+- The evaluator reads `rationale_policy` from `template?.rationale_policy || artifact?.rationale_policy` — whichever has it wins
+- This makes the system track-neutral: any template data file can opt into rationale governance by adding the policy, without kernel changes
+- Strict mode rejects placeholder text deterministically (blacklist-based, not AI) — keeps the evaluator fast and predictable
+- High-risk designation is per-artifact, not per-track — the same track can have both strict and basic artifacts
+
+### Section ID Naming Must Match Across Layers
+- UI definitions, rationale guidance keys, and guided step builders all reference section IDs
+- A mismatch between hyphens (`authority-model`) and underscores (`authority_model`) causes silent fallback to baseline guidance with no error
+- Lesson: pick one convention and enforce it — the UI definitions are the source of truth since they're what the rendering layer consumes
