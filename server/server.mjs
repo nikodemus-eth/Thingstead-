@@ -5,6 +5,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { randomUUID } from "node:crypto";
 import { shouldAcceptWrite, rebuildIndex } from "./conflict.mjs";
+import { isGateReady as evaluateGateReady } from "../src/kernel/gateEvaluator.js";
+import { getTrackPolicy } from "../src/kernel/trackPolicies.js";
+import { countNonWhitespaceChars } from "../src/kernel/textMetrics.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -40,6 +43,42 @@ const PROJECTS_DIR = path.join(DATA_DIR, "projects");
 const WRITE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 const WRITE_INTENT_HEADER = "x-thingstead-write-intent";
 const WRITE_INTENT_VALUE = "thingstead-ui";
+const DEFAULT_RULE_ENGINE_VERSION = "1";
+const SERVER_PLAN_TEMPLATES = Object.freeze({
+  cpmai: Object.freeze({
+    templatePath: path.join(ROOT, "src/data/cpmai-template.json"),
+    version: "1.0.0",
+    track: "CPMAI",
+    attachLegacyBindings: true,
+  }),
+  "aipo-governance": Object.freeze({
+    templatePath: path.join(ROOT, "src/data/aipo-template.json"),
+    version: "1.0.0",
+    track: null,
+    attachLegacyBindings: false,
+  }),
+  "pmi-waterfall": Object.freeze({
+    templatePath: path.join(ROOT, "src/data/pmi-waterfall-template.json"),
+    version: "1.0.0",
+    track: "PMI_WATERFALL",
+    attachLegacyBindings: false,
+  }),
+  "pmi-agile": Object.freeze({
+    templatePath: path.join(ROOT, "src/data/pmi-agile-template.json"),
+    version: "1.0.0",
+    track: "PMI_AGILE",
+    attachLegacyBindings: false,
+  }),
+  aat: Object.freeze({
+    templatePath: path.join(ROOT, "src/data/aat-template.json"),
+    version: "0.1.0",
+    track: "AGENT_AUTOMATION",
+    attachLegacyBindings: false,
+  }),
+});
+
+let templateRegistryCache = null;
+const planTemplateCache = new Map();
 
 const MIME = new Map([
   [".html", "text/html; charset=utf-8"],
@@ -170,6 +209,169 @@ function projectPath(id) {
   return path.join(PROJECTS_DIR, `${id}.json`);
 }
 
+function loadJsonFileCached(filePath, cache) {
+  if (cache.has(filePath)) return cache.get(filePath);
+  let parsed;
+  try {
+    parsed = JSON.parse(fs.readFileSync(filePath, "utf8"));
+  } catch (err) {
+    throw new Error(`Failed to load ${filePath}: ${err.message}`);
+  }
+  cache.set(filePath, parsed);
+  return parsed;
+}
+
+function loadTemplateRegistry() {
+  if (!templateRegistryCache) {
+    try {
+      templateRegistryCache = JSON.parse(
+        fs.readFileSync(path.join(ROOT, "src/data/template-registry.json"), "utf8")
+      );
+    } catch (err) {
+      throw new Error(`Failed to load template registry: ${err.message}`);
+    }
+  }
+  return templateRegistryCache;
+}
+
+function getTemplateVersionFromRegistry(templateId, templateVersion) {
+  if (!templateId || !templateVersion) return null;
+  const registry = loadTemplateRegistry();
+  return registry?.templates?.[templateId]?.versions?.[String(templateVersion)] || null;
+}
+
+function getLatestTemplateVersionFromRegistry(templateId) {
+  const registry = loadTemplateRegistry();
+  const template = registry?.templates?.[templateId];
+  const versions = template?.versions ? Object.keys(template.versions) : [];
+  if (versions.length === 0) return null;
+  const sorted = versions.slice().sort((a, b) => {
+    const na = Number(a);
+    const nb = Number(b);
+    if (Number.isFinite(na) && Number.isFinite(nb)) return na - nb;
+    return a.localeCompare(b);
+  });
+  return template.versions[sorted[sorted.length - 1]] || null;
+}
+
+function findLegacyTemplateByPhaseAndName(phaseNumber, artifactName) {
+  if (!artifactName) return null;
+  const registry = loadTemplateRegistry();
+  const templates = registry?.templates || {};
+  const phaseNum = Number(phaseNumber);
+  for (const templateId of Object.keys(templates)) {
+    const latest = getLatestTemplateVersionFromRegistry(templateId);
+    if (!latest) continue;
+    if (Number(latest.phase_number) === phaseNum && latest.name === artifactName) {
+      return latest;
+    }
+  }
+  return null;
+}
+
+function resolveServerTemplate(phase, artifact) {
+  if (!artifact) return { template: null, binding: "missing" };
+  const templateId = artifact.template_id;
+  const templateVersion = artifact.template_version;
+  const storedHash = artifact.template_hash;
+
+  if (typeof templateId === "string" && templateId.trim().length > 0 && templateVersion) {
+    const template = getTemplateVersionFromRegistry(templateId, templateVersion);
+    if (!template) return { template: null, binding: "unresolved" };
+    if (typeof storedHash === "string" && storedHash.length > 0) {
+      if (storedHash !== template.template_hash) return { template: null, binding: "mismatch" };
+      return { template, binding: "verified" };
+    }
+    return { template, binding: "unverified" };
+  }
+
+  const legacy = findLegacyTemplateByPhaseAndName(phase?.phase_number ?? phase?.id, artifact.name);
+  return legacy ? { template: legacy, binding: "legacy" } : { template: null, binding: "missing" };
+}
+
+function buildProjectFromServerTemplate({
+  name,
+  planId,
+  deviceId = "server",
+  governanceMode = "team",
+  linkedAgentIds = [],
+}) {
+  const spec = SERVER_PLAN_TEMPLATES[planId];
+  if (!spec) return null;
+
+  const template = loadJsonFileCached(spec.templatePath, planTemplateCache);
+  const now = new Date().toISOString();
+  const normalizedMode = governanceMode === "solo" ? "solo" : "team";
+  const ownerId = `owner:${deviceId}`;
+
+  return {
+    schemaVersion: 1,
+    schema_version: "1",
+    plan: { id: planId, version: spec.version },
+    plan_id: planId,
+    plan_version: spec.version,
+    track: spec.track,
+    id: randomUUID(),
+    name,
+    description: "",
+    governance_mode: normalizedMode,
+    project_owner: ownerId,
+    template_set_profile: normalizedMode === "solo" ? "minimum-compliance" : "standard",
+    created: now,
+    lastModified: now,
+    lastSavedFrom: deviceId,
+    meta: {
+      schema_version: "1",
+      rule_engine_version: DEFAULT_RULE_ENGINE_VERSION,
+      normalized_at: now,
+    },
+    phases: (template.phases || []).map((phase) => ({
+      id: phase.id,
+      phase_number: phase.id, // Assumes numeric phase IDs from template data
+      name: phase.name,
+      code: phase.code,
+      color: phase.color,
+      iterative: phase.iterative || false,
+      goNoGoDecision: {
+        status: "pending",
+        decidedAt: null,
+        notes: "",
+        attestation_type: normalizedMode === "solo" ? "solo_attestation" : "team_decision",
+      },
+      artifacts: (phase.artifacts || []).map((artifact) => {
+        const templateId = artifact.templateSlug || null;
+        const latestTemplate = spec.attachLegacyBindings
+          ? findLegacyTemplateByPhaseAndName(phase.id, artifact.name)
+          : getLatestTemplateVersionFromRegistry(templateId);
+        return {
+          id: randomUUID(),
+          name: artifact.name,
+          category: artifact.category,
+          isGateBlocking: artifact.isGateBlocking,
+          assigned_to: ownerId,
+          phase_id: phase.id,
+          template_id: latestTemplate?.template_id || templateId,
+          template_version: latestTemplate?.template_version || latestTemplate?.version || null,
+          template_hash: latestTemplate?.template_hash || null,
+          field_values: {},
+          status: "not-started",
+          rationale: "",
+          notes: "",
+          comments: [],
+          lastModified: now,
+          waiver: null,
+          ...(artifact.rationale_policy ? { rationale_policy: artifact.rationale_policy } : {}),
+        };
+      }),
+    })),
+    openclaw: {
+      linkedAgentIds,
+      lastAgentHeartbeat: null,
+      advisoryDrafts: {},
+    },
+  };
+}
+
 async function listProjectsIndex() {
   await ensureDirs();
   return rebuildIndex(PROJECTS_DIR);
@@ -236,19 +438,12 @@ async function handleOpenClawApi(req, res, url) {
       return sendJson(res, 400, { error: "INVALID_BODY", detail: "name and planId are required" });
     }
     const linkedAgentIds = Array.isArray(body.linkedAgentIds) ? body.linkedAgentIds : [];
-    const id = randomUUID();
-    const project = {
-      id,
-      name,
-      plan: { id: planId },
-      plan_id: planId,
-      created: now,
-      lastModified: now,
-      phases: [],
-      openclaw: { linkedAgentIds, lastAgentHeartbeat: null, advisoryDrafts: {} },
-    };
+    const project = buildProjectFromServerTemplate({ name, planId, linkedAgentIds });
+    if (!project) {
+      return sendJson(res, 400, { error: "INVALID_BODY", detail: "Unsupported planId" });
+    }
     await ensureDirs();
-    await atomicWriteJson(projectPath(id), project);
+    await atomicWriteJson(projectPath(project.id), project);
     return sendJson(res, 201, { ok: true, project });
   }
 
@@ -279,6 +474,9 @@ async function handleOpenClawApi(req, res, url) {
     if (!projectId || !draftId) {
       return sendJson(res, 400, { error: "INVALID_BODY", detail: "projectId and draftId are required" });
     }
+    if (countNonWhitespaceChars(body?.content) === 0) {
+      return sendJson(res, 400, { error: "INVALID_BODY", detail: "content is required" });
+    }
     let project;
     try {
       const raw = await fsp.readFile(projectPath(projectId), "utf8");
@@ -288,7 +486,7 @@ async function handleOpenClawApi(req, res, url) {
     }
     const oc = buildOpenClawMeta(project);
     oc.advisoryDrafts[draftId] = {
-      content: body.content ?? null,
+      content: String(body.content).trim(),
       createdAt: now,
     };
     // CRITICAL: only write openclaw namespace — never touch project.phases or artifacts
@@ -333,12 +531,36 @@ async function handleOpenClawApi(req, res, url) {
     const projectId = safeProjectId(gateMatch[1]);
     const phaseNumber = parseInt(gateMatch[2], 10);
     if (!projectId || !(phaseNumber >= 1)) return sendJson(res, 400, { error: "INVALID_PARAMS" });
+    let project;
     try {
-      await fsp.access(projectPath(projectId));
+      const raw = await fsp.readFile(projectPath(projectId), "utf8");
+      project = JSON.parse(raw);
     } catch {
       return sendJson(res, 404, { error: "NOT_FOUND" });
     }
-    return sendJson(res, 200, { ready: true, projectId, phaseNumber, advisory: true });
+    const phase = (project.phases || []).find(
+      (item) => Number(item?.phase_number ?? item?.id) === phaseNumber
+    );
+    if (!phase) {
+      return sendJson(res, 200, {
+        ready: false,
+        projectId,
+        phaseNumber,
+        advisory: true,
+        reason: "PHASE_NOT_FOUND",
+      });
+    }
+
+    const policy = project?.policy ?? null;
+    const trackPolicy = project?.track ? getTrackPolicy(project.track) : null;
+    const ready = evaluateGateReady(
+      phase,
+      resolveServerTemplate,
+      policy,
+      trackPolicy,
+      project
+    );
+    return sendJson(res, 200, { ready, projectId, phaseNumber, advisory: true });
   }
 
   return sendJson(res, 404, { error: "NOT_FOUND" });

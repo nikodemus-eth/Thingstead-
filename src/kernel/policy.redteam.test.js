@@ -7,7 +7,7 @@
 
 import { describe, it, expect } from "vitest";
 import { enforcePolicy, PolicyAction } from "./policyEnforcer.js";
-import { compilePolicy, resolveConstraint, resolveWaiverMinLength, compilePolicyForTrack, revisePolicy } from "./policy.js";
+import { compilePolicy, resolveConstraint, resolveWaiverMinLength, revisePolicy } from "./policy.js";
 import { DEFAULT_POLICY } from "./policySchema.js";
 
 // ---------------------------------------------------------------------------
@@ -72,15 +72,10 @@ describe("Policy enforcement — waiver rationale whitespace attacks", () => {
     expect(result.allowed).toBe(false);
   });
 
-  it("counts zero-width spaces as non-whitespace (known limitation)", () => {
-    // \u200B = zero-width space. JS \s does NOT match it.
-    // This is a known limitation — the rationale "looks" empty but passes the check.
-    // This test documents the behavior for future hardening.
+  it("rejects rationale that is only zero-width spaces", () => {
     const zeroWidthRationale = "\u200B".repeat(20);
     const result = enforcePolicy(waiverAction(zeroWidthRationale), null);
-    // Currently passes because \u200B is not matched by \s
-    // This documents a real attack vector that could be hardened
-    expect(result.allowed).toBe(true);
+    expect(result.allowed).toBe(false);
   });
 
   it("rejects rationale with mixed visible + invisible chars below threshold", () => {
@@ -95,7 +90,7 @@ describe("Policy enforcement — waiver rationale whitespace attacks", () => {
   });
 
   it("rejects non-string rationale", () => {
-    const result = enforcePolicy(waiverAction(12345678901234567890), null);
+    const result = enforcePolicy(waiverAction(Number("12345678901234567000")), null);
     expect(result.allowed).toBe(false);
   });
 
@@ -132,6 +127,11 @@ describe("Policy enforcement — gate decision adversarial inputs", () => {
 
   it("rejects solo go decision with whitespace-only notes", () => {
     const result = enforcePolicy(gateAction({ notes: "   \t\n   \t\n   \t\n   \t\n" }), null);
+    expect(result.allowed).toBe(false);
+  });
+
+  it("rejects solo go decision with zero-width whitespace only", () => {
+    const result = enforcePolicy(gateAction({ notes: "\u200B".repeat(40) }), null);
     expect(result.allowed).toBe(false);
   });
 

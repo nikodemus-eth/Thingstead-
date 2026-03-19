@@ -9,6 +9,7 @@
  */
 
 import { resolveConstraint, resolveWaiverMinLength } from "./policy.js";
+import { countNonWhitespaceChars } from "./textMetrics.js";
 
 // ---------------------------------------------------------------------------
 // Action types the enforcer understands
@@ -68,9 +69,7 @@ function enforceWaiver(action, policy) {
 
   // Check rationale minimum length.
   const minLength = resolveWaiverMinLength(policy, category);
-  const rationaleLength = typeof rationale === "string"
-    ? rationale.replace(/\s+/g, "").length
-    : 0;
+  const rationaleLength = countNonWhitespaceChars(rationale);
 
   if (rationaleLength < minLength) {
     return {
@@ -103,9 +102,7 @@ function enforceGateDecision(action, policy) {
   // Solo mode requires attestation notes.
   if (governanceMode === "solo" && decision === "go") {
     const minLength = resolveConstraint(policy, "gate.solo_attestation_min_length") || 30;
-    const notesLength = typeof notes === "string"
-      ? notes.replace(/\s+/g, "").length
-      : 0;
+    const notesLength = countNonWhitespaceChars(notes);
 
     if (notesLength < minLength) {
       return {

@@ -18,35 +18,32 @@ export default function ShareModal({
     if (!shareModal) return;
     const onKey = (e) => {
       if (e.key !== "Escape" && e.key !== "Esc") return;
-      try {
-        e.preventDefault();
-        e.stopPropagation();
-      } catch {
-        // ignore
-      }
-      window.requestAnimationFrame(() => onClose());
+      e.preventDefault();
+      e.stopPropagation();
+      onClose();
     };
-    window.addEventListener("keydown", onKey, true);
-    window.addEventListener("keyup", onKey, true);
     document.addEventListener("keydown", onKey, true);
-    document.addEventListener("keyup", onKey, true);
     return () => {
-      window.removeEventListener("keydown", onKey, true);
-      window.removeEventListener("keyup", onKey, true);
       document.removeEventListener("keydown", onKey, true);
-      document.removeEventListener("keyup", onKey, true);
     };
+  }, [shareModal, onClose]);
+
+  useLayoutEffect(() => {
+    if (!shareModal) return;
+    const onPointerDown = (event) => {
+      const modalNode = modalRef.current;
+      if (!modalNode) return;
+      if (modalNode.contains(event.target)) return;
+      onClose();
+    };
+    document.addEventListener("pointerdown", onPointerDown, true);
+    return () => document.removeEventListener("pointerdown", onPointerDown, true);
   }, [shareModal, onClose]);
 
   if (!shareModal) return null;
 
   return (
-    <div
-      className={styles.modalBackdrop}
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
+    <div className={styles.modalBackdrop}>
       <div
         className={styles.modal}
         ref={modalRef}
@@ -55,12 +52,6 @@ export default function ShareModal({
         aria-labelledby="share-project-title"
         aria-describedby="share-modal-desc"
         tabIndex={-1}
-        onKeyDown={(e) => {
-          if (e.key !== "Escape" && e.key !== "Esc") return;
-          e.preventDefault();
-          e.stopPropagation();
-          onClose();
-        }}
       >
         <div className={styles.modalTitle} id="share-project-title">
           Share Project

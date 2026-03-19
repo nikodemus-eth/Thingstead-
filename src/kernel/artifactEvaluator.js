@@ -14,6 +14,7 @@
 import { BindingStatus, ArtifactStatus } from "./types.js";
 import { resolveConstraint, resolveWaiverMinLength } from "./policy.js";
 import { evaluateRationale } from "./rationaleEvaluator.js";
+import { countNonWhitespaceChars } from "./textMetrics.js";
 
 // ---------------------------------------------------------------------------
 // Internal helpers
@@ -160,7 +161,7 @@ export function evaluateArtifactRationale(artifact, template) {
   }
 
   const rationale = artifact?.rationale;
-  const present = typeof rationale === "string" && rationale.trim().length > 0;
+  const present = countNonWhitespaceChars(rationale) > 0;
   const result = evaluateRationale(rationale, rationalePolicy);
 
   return {

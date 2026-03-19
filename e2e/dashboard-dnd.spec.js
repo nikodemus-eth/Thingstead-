@@ -37,17 +37,12 @@ test("Dashboard widgets can be dragged and persist layout", async ({ page }, tes
   expect(after).toBeTruthy();
   expect(Math.abs(after.x - before.x) + Math.abs(after.y - before.y)).toBeGreaterThan(20);
 
-  const settings = await page.evaluate(() => {
-    try {
-      return JSON.parse(localStorage.getItem("cpmai-settings") || "null");
-    } catch {
-      return null;
-    }
-  });
-  expect(settings).toBeTruthy();
-  const layout = settings?.dashboard?.layout || [];
-  const ps = layout.find((it) => it.i === "ProjectSummary");
-  expect(ps).toBeTruthy();
-  // Default is x=0,y=0; any move should update at least one coordinate.
-  expect(ps.x !== 0 || ps.y !== 0).toBeTruthy();
+  await page.reload();
+  await page.getByRole("button", { name: /^dashboard$/i }).click();
+
+  const reloadedCard = page.locator('[data-widget-id="ProjectSummary"]').first();
+  const persisted = await reloadedCard.boundingBox();
+  expect(persisted).toBeTruthy();
+  // Verify persisted position matches the post-drag position, not just "different from original".
+  expect(Math.abs(persisted.x - after.x) + Math.abs(persisted.y - after.y)).toBeLessThan(5);
 });

@@ -1,19 +1,19 @@
 import { useMemo, useState } from "react";
 import { isGateReady } from "../utils/gateLogic.js";
+import { countNonWhitespaceChars } from "../kernel/textMetrics.js";
 import { GATE_DECISION_GUIDANCE } from "../utils/rationaleGuidance.js";
 import GlyphIcon from "./GlyphIcon.jsx";
 import styles from "./GoNoGoDecision.module.css";
 
 function isValidSoloAttestation(notes) {
-  const normalized = typeof notes === "string" ? notes.trim() : "";
-  return normalized.replace(/\s+/g, "").length >= 30;
+  return countNonWhitespaceChars(notes) >= 30;
 }
 
-export default function GoNoGoDecision({ phase, governanceMode = "team", onDecision }) {
+export default function GoNoGoDecision({ phase, project = null, governanceMode = "team", onDecision }) {
   const [notes, setNotes] = useState(phase?.goNoGoDecision?.notes || "");
   const [error, setError] = useState("");
 
-  const gateReady = useMemo(() => isGateReady(phase), [phase]);
+  const gateReady = useMemo(() => isGateReady(phase, project), [phase, project]);
   const decision = phase?.goNoGoDecision || {
     status: "pending",
     decidedAt: null,

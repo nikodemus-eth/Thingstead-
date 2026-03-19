@@ -217,3 +217,20 @@
 - UI definitions, rationale guidance keys, and guided step builders all reference section IDs
 - A mismatch between hyphens (`authority-model`) and underscores (`authority_model`) causes silent fallback to baseline guidance with no error
 - Lesson: pick one convention and enforce it — the UI definitions are the source of truth since they're what the rendering layer consumes
+
+## Code Review Patterns
+
+### useMemo Removal Is a Performance Regression in Hot Render Paths
+- Replacing `useMemo` with an IIFE to silence exhaustive-deps warnings causes the computation to run on every render — including every keystroke in `ArtifactEditor`
+- The correct fix is to add the missing dependencies to the array, not to drop memoisation
+- Any component that hosts text inputs is a hot render path — guidance lookups, template resolution, and section traversal must be memoised
+
+### Quadruple Event Listener Anti-Pattern
+- Registering the same handler on both `window` and `document` for both `keydown` and `keyup` fires the handler 4 times per keypress
+- `requestAnimationFrame` defers but does not deduplicate — 4 RAF callbacks are queued
+- A single `document keydown` capture listener is sufficient for modal Escape handling
+
+### Unguarded Sync Throws in Async HTTP Handlers
+- `readFileSync` + `JSON.parse` without try/catch inside an `async` handler becomes a rejected Promise
+- Raw `http.Server` (no Express) has no error middleware — the connection hangs until TCP timeout
+- Always wrap sync filesystem calls in try/catch when they're on the request path

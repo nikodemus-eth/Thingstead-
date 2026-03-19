@@ -8,7 +8,6 @@
 
 import { describe, it, expect } from "vitest";
 import { runAatPhaseChecks, getRequiredTemplatesForPhase } from "./aatGateChecks.js";
-import { buildNewAatProject } from "../plans/aat/index.js";
 import { createBoundedSummarizationAgentSeed } from "../plans/aat/seeds/bounded-summarization-agent.seed.js";
 
 // ---------------------------------------------------------------------------

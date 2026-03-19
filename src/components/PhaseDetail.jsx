@@ -46,7 +46,7 @@ export default function PhaseDetail({ currentPhaseId, highlightedArtifactId }) {
     });
   };
 
-  const gateReady = isGateReady(phase);
+  const gateReady = isGateReady(phase, state.currentProject);
   const decisionStatus = phase?.goNoGoDecision?.status || "pending";
   const gateBanner = (() => {
     if (decisionStatus === "go" || decisionStatus === "no-go") {
@@ -113,6 +113,7 @@ export default function PhaseDetail({ currentPhaseId, highlightedArtifactId }) {
         <GoNoGoDecision
           key={phase.id}
           phase={phase}
+          project={state.currentProject}
           governanceMode={state.currentProject?.governance_mode || "team"}
           onDecision={handleDecision}
         />

@@ -11,7 +11,7 @@ import {
   getTemplateForArtifact,
   isRequiredFieldSatisfied,
 } from "../utils/templateHelpers.js";
-import { computeArtifactStatus, isArtifactComplete, isArtifactWaived } from "../utils/artifactState.js";
+import { computeArtifactStatus, isArtifactWaived } from "../utils/artifactState.js";
 import { statusLabel } from "../utils/statusHelpers.js";
 import { getRationaleGuidance } from "../utils/rationaleGuidance.js";
 import { guidanceForTemplateField } from "../utils/fieldGuidance.js";
@@ -111,8 +111,6 @@ export default function ArtifactEditor({
 
   const isGateBlocking = Boolean(artifact?.isGateBlocking);
   const isWaived = isArtifactWaived(artifact);
-  const isComplete = isArtifactComplete(artifact, currentPhaseId);
-
   const currentStep = steps[Math.min(stepIndex, Math.max(steps.length - 1, 0))];
   const canGoNext =
     mode !== "guided" ||
@@ -328,7 +326,7 @@ export default function ArtifactEditor({
         ? "If this artifact is gate-blocking, notes contribute to meeting required completion criteria."
         : "Notes improve reviewability even when not gate-blocking.",
     };
-  }, [currentStep, isGateBlocking, artifact?.template_id]);
+  }, [currentStep, isGateBlocking, artifact?.template_id, artifact?.rationale_policy]);
 
   if (!artifact) return null;
 
@@ -351,7 +349,7 @@ export default function ArtifactEditor({
       </div>
 
       <div className={styles.field}>
-        <label className={styles.templateLabel}>Mode</label>
+        <div className={styles.templateLabel}>Mode</div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <button
             type="button"

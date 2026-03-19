@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import GlyphIcon from "./GlyphIcon.jsx";
 import styles from "./ApprovalPanel.module.css";
 
@@ -18,6 +18,12 @@ const ROLE_LABELS = {
 export default function ApprovalPanel({ approvals, onUpdateApprovals }) {
   const [editingIndex, setEditingIndex] = useState(null);
   const [editName, setEditName] = useState("");
+  const inputRef = useRef(null);
+
+  useEffect(() => {
+    if (editingIndex === null) return;
+    inputRef.current?.focus();
+  }, [editingIndex]);
 
   if (!approvals || approvals.length === 0) return null;
 
@@ -62,7 +68,7 @@ export default function ApprovalPanel({ approvals, onUpdateApprovals }) {
         </span>
       </div>
       <table className={styles.table}>
-        <caption className="sr-only">Approval signatures</caption>
+        <caption className="sr-only">Approval signature records</caption>
         <thead>
           <tr>
             <th scope="col">Role</th>
@@ -80,6 +86,7 @@ export default function ApprovalPanel({ approvals, onUpdateApprovals }) {
               <td>
                 {editingIndex === index ? (
                   <input
+                    ref={inputRef}
                     type="text"
                     value={editName}
                     onChange={(e) => setEditName(e.target.value)}
@@ -89,7 +96,6 @@ export default function ApprovalPanel({ approvals, onUpdateApprovals }) {
                     }}
                     className={styles.nameInput}
                     placeholder="Signer name"
-                    autoFocus
                   />
                 ) : (
                   <span className={approval.signedAt ? styles.signerName : styles.signerEmpty}>

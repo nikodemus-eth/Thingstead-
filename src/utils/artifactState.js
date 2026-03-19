@@ -5,7 +5,7 @@
  * all evaluation logic to the kernel's pure functions.
  */
 
-import { getTemplateForArtifact, isRequiredFieldSatisfied } from "./templateHelpers.js";
+import { getTemplateForArtifact } from "./templateHelpers.js";
 import {
   isArtifactWaived as kernelIsArtifactWaived,
   isArtifactComplete as kernelIsArtifactComplete,

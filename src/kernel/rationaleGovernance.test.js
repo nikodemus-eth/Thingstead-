@@ -11,6 +11,7 @@ import { evaluateRationale } from "./rationaleEvaluator.js";
 import { buildNewWaterfallProject } from "../plans/pmi-waterfall/index.js";
 import { buildNewAgileProject } from "../plans/pmi-agile/index.js";
 import { buildNewAatProject } from "../plans/aat/index.js";
+import { buildNewCpmaiProject } from "../plans/cpmai/index.js";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -150,6 +151,26 @@ describe("AAT rationale governance (cross-track consistency)", () => {
 
   it("fails completion when rationale is missing", () => {
     const project = buildNewAatProject("Test", "dev", "solo");
+    const artifact = getGateBlockingArtifact(project);
+    const complete = isArtifactComplete(artifact, null, "missing", null);
+    expect(complete).toBe(false);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// CPMAI (custom builder path)
+// ---------------------------------------------------------------------------
+
+describe("CPMAI rationale governance", () => {
+  it("gate-blocking artifact has rationale_policy", () => {
+    const project = buildNewCpmaiProject("Test", "dev", "solo");
+    const artifact = getGateBlockingArtifact(project);
+    expect(artifact).not.toBeNull();
+    expect(artifact.rationale_policy.required).toBe(true);
+  });
+
+  it("fails completion when rationale is required but missing", () => {
+    const project = buildNewCpmaiProject("Test", "dev", "solo");
     const artifact = getGateBlockingArtifact(project);
     const complete = isArtifactComplete(artifact, null, "missing", null);
     expect(complete).toBe(false);

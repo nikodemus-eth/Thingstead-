@@ -5,25 +5,22 @@ import { fetchOpenClawAgents, quickPropose, analyzeGate } from "../../utils/open
 import { timeAgo } from "../../utils/timeAgo.js";
 
 export default function OpenClawAgentsWidget({ project }) {
-  const [ocData, setOcData] = useState(project?.openclaw ?? null);
+  const [remoteOcData, setRemoteOcData] = useState(null);
   const [proposing, setProposing] = useState(false);
   const [proposeText, setProposeText] = useState("");
   const [gateResult, setGateResult] = useState(null);
 
   useEffect(() => {
     if (!project?.id) return;
+    setRemoteOcData(null); // Clear stale data immediately on project switch
     let cancelled = false;
     fetchOpenClawAgents(project.id).then((data) => {
-      if (!cancelled && data) setOcData(data);
+      if (!cancelled && data) setRemoteOcData(data);
     });
     return () => { cancelled = true; };
   }, [project?.id]);
 
-  // Keep in sync when the prop updates (e.g. after a save)
-  useEffect(() => {
-    if (project?.openclaw) setOcData(project.openclaw);
-  }, [project?.openclaw]);
-
+  const ocData = remoteOcData ?? project?.openclaw ?? null;
   const agents = ocData?.linkedAgentIds ?? [];
   const draftCount = Object.keys(ocData?.advisoryDrafts ?? {}).length;
   const lastHb = ocData?.lastAgentHeartbeat ?? null;
@@ -36,7 +33,7 @@ export default function OpenClawAgentsWidget({ project }) {
     setProposeText("");
     // Refresh data after submitting
     const fresh = await fetchOpenClawAgents(project.id);
-    if (fresh) setOcData(fresh);
+    if (fresh) setRemoteOcData(fresh);
     setProposing(false);
   };
 

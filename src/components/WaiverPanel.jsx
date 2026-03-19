@@ -1,5 +1,6 @@
 import { useState } from "react";
 import GlyphIcon from "./GlyphIcon.jsx";
+import { countNonWhitespaceChars } from "../kernel/textMetrics.js";
 import { WAIVER_GUIDANCE } from "../utils/rationaleGuidance.js";
 import styles from "./ArtifactList.module.css";
 
@@ -16,7 +17,7 @@ export default function WaiverPanel({ artifact, actorId, onWaiverChange }) {
       return;
     }
     const trimmed = (rationale || "").trim();
-    if (trimmed.replace(/\s+/g, "").length < 20) {
+    if (countNonWhitespaceChars(trimmed) < 20) {
       setError("Waiver rationale must be at least 20 non-whitespace characters.");
       return;
     }
@@ -31,9 +32,9 @@ export default function WaiverPanel({ artifact, actorId, onWaiverChange }) {
 
   return (
     <div className={styles.field}>
-      <label className={styles.templateLabel}>
+      <div className={styles.templateLabel}>
         <GlyphIcon name="waiver" size={14} /> Waiver
-      </label>
+      </div>
       <fieldset className="a11y-group">
         <legend>Waiver</legend>
         <label className={styles.checkItem}>

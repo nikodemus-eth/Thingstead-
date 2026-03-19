@@ -33,6 +33,12 @@ describe("evaluateRationale", () => {
     expect(result.messages[0]).toContain("below minimum length");
   });
 
+  it("rejects zero-width whitespace as missing content", () => {
+    const result = evaluateRationale("\u200B".repeat(35), basicPolicy);
+    expect(result.valid).toBe(false);
+    expect(result.messages).toContain("Rationale is required.");
+  });
+
   it("rejects heading-only content", () => {
     const result = evaluateRationale("Why this matters", basicPolicy);
     expect(result.valid).toBe(false);
@@ -86,6 +92,16 @@ describe("evaluateArtifactRationale", () => {
     expect(result.required).toBe(true);
     expect(result.valid).toBe(false);
     expect(result.messages).toContain("Rationale is required.");
+  });
+
+  it("treats zero-width whitespace as not present", () => {
+    const artifact = {
+      rationale: "\u200B".repeat(35),
+      rationale_policy: { required: true, min_length: 30, quality_mode: "basic" },
+    };
+    const result = evaluateArtifactRationale(artifact, null);
+    expect(result.present).toBe(false);
+    expect(result.valid).toBe(false);
   });
 });
 

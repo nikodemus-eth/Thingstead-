@@ -13,9 +13,9 @@
  */
 
 const IS_NODE =
-  typeof process !== "undefined" &&
-  process.versions != null &&
-  process.versions.node != null;
+  typeof globalThis.process !== "undefined" &&
+  globalThis.process.versions != null &&
+  globalThis.process.versions.node != null;
 
 let db = null;
 let sqlite3 = null;          // Browser only — reference to WASM sqlite3 module

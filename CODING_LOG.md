@@ -1,5 +1,32 @@
 # Coding Log — Thingstead+
 
+## 2026-03-19: Code Review Fixes (13 findings, 10 fixed)
+
+### What was done
+Thorough code review of 34-file uncommitted diff. Found 2 critical, 4 high, 4 medium, 3 low issues. Fixed all actionable findings.
+
+**Critical fixes:**
+- `server/server.mjs` — Wrapped `loadJsonFileCached` and `loadTemplateRegistry` in try/catch to prevent unguarded `readFileSync`/`JSON.parse` crashes from hanging HTTP connections
+- `playwright.config.js` — Reverted `reuseExistingServer: false` debugging leftover back to `!process.env.CI`
+
+**High fixes:**
+- `ArtifactEditor.jsx` — Restored `useMemo` for guidance computation (was changed to IIFE, causing recomputation on every keystroke)
+- `ShareModal.jsx` — Reduced 4 Escape key listeners (window keydown/keyup + document keydown/keyup) to single `document keydown` — was firing `onClose` up to 4x per Escape press
+- `textMetrics.js` — Removed unused `hasMeaningfulText` export (dead code)
+- `gateProof.test.js` — Added zero-width Unicode regression test for `countNonWhitespaceChars` in waiver proof snapshots; added inline comment documenting intentional proof hash semantic change
+
+**Medium fixes:**
+- `aatGateChecks.js` — Reverted `void project;` pattern to idiomatic `_project` naming convention
+- `e2e/dashboard-dnd.spec.js` — Fixed persistence assertion to check `persisted ≈ after` (within 5px) instead of `persisted ≠ before`
+- `server/server.mjs` — Added comment on `phase_number: phase.id` assumption
+- `OpenClawAgentsWidget.jsx` — Added `setRemoteOcData(null)` on project switch to clear stale data
+
+### Test results
+- 802 tests pass (54 files), 0 failures
+- Production build succeeds
+
+---
+
 ## 2026-03-19: Governed Rationale — Cross-Track Enforcement
 
 ### What was done

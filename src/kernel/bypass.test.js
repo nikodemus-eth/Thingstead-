@@ -7,7 +7,7 @@
 import { describe, it, expect } from "vitest";
 import { appendEntry, createGenesisEntry, verifyLedgerIntegrity, LedgerEventType } from "./ledger.js";
 import { generateGateProof } from "./gateProof.js";
-import { bindProofToPayload, verifyProof, verifyEvidenceBinding } from "./evidence.js";
+import { verifyProof, verifyEvidenceBinding } from "./evidence.js";
 import { enforcePolicy, PolicyAction } from "./policyEnforcer.js";
 import { checkAccess, resolveActorType } from "./access.js";
 import { processAction, PipelineResult } from "./scheduler.js";

@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { isGateReady } from "./gateLogic.js";
+import { buildNewAgileProject } from "../plans/pmi-agile/index.js";
+import { createBoundedSummarizationAgentSeed } from "../plans/aat/seeds/bounded-summarization-agent.seed.js";
 
 // Helper: a valid waiver with >= 20 non-whitespace chars in the rationale.
 function validWaiver(rationale = "This artifact is waived for a documented reason.") {
@@ -127,5 +129,26 @@ describe("isGateReady", () => {
       }),
     ]);
     expect(isGateReady(phase)).toBe(false);
+  });
+
+  it("uses project track policy for agile iterative phases", () => {
+    const project = buildNewAgileProject("Agile", "dev", "solo");
+    const iterativePhase = project.phases.find((phase) => phase.id === 2);
+    expect(isGateReady(iterativePhase, project)).toBe(true);
+  });
+
+  it("uses project context for AAT CTL checks", () => {
+    const project = createBoundedSummarizationAgentSeed();
+    const phase = project.phases.find((item) => item.id === 5);
+    const adversarialPack = phase.artifacts.find(
+      (artifact) => artifact.template_id === "aat.adversarial-test-pack.v1"
+    );
+
+    adversarialPack.field_values.results.push({
+      test_id: "adv-001",
+      status: "fail",
+    });
+
+    expect(isGateReady(phase, project)).toBe(false);
   });
 });

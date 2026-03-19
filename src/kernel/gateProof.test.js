@@ -21,7 +21,7 @@ function makePhase(artifacts = []) {
 }
 
 function stubResolver() {
-  return (_phase, _artifact) => ({ template: null, binding: BindingStatus.MISSING });
+  return () => ({ template: null, binding: BindingStatus.MISSING });
 }
 
 describe("generateGateProof", () => {
@@ -85,6 +85,24 @@ describe("generateGateProof", () => {
     const phase = makePhase();
     const proof = generateGateProof(phase, stubResolver(), null, { status: "go" }, "actor1");
     expect(proof.proofHash).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it("waiver snapshot counts zero-width Unicode chars as non-significant", () => {
+    // Rationale padded with zero-width spaces should report the true visible length.
+    // The visible text must be ≥20 chars to pass waiver validation.
+    const visibleText = "This is padded rationale text";  // 28 visible chars
+    const zeroWidthPadded = `\u200B\u200B\u200B${visibleText}\u200B\uFEFF`;
+    const phase = makePhase([
+      {
+        id: "zw1",
+        name: "ZW Test",
+        isGateBlocking: true,
+        waiver: { waived: true, rationale: zeroWidthPadded },
+      },
+    ]);
+    const proof = generateGateProof(phase, stubResolver(), null, { status: "go" }, "actor1");
+    const snap = proof.artifacts.find((s) => s.id === "zw1");
+    expect(snap.waiver.rationale_length).toBe(25); // "Thisispaddedrationaletex" — spaces also stripped
   });
 });
 

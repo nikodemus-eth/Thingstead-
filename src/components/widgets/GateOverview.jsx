@@ -2,8 +2,8 @@ import { isGateReady } from "../../utils/gateLogic.js";
 import styles from "../Dashboard.module.css";
 import GlyphIcon from "../GlyphIcon.jsx";
 
-function gateStatus(phase) {
-  if (!isGateReady(phase)) return "locked";
+function gateStatus(phase, project) {
+  if (!isGateReady(phase, project)) return "locked";
   const status = phase.goNoGoDecision?.status;
   if (status === "go" || status === "no-go") return status;
   return "ready";
@@ -27,9 +27,9 @@ export default function GateOverview({ project }) {
             <GlyphIcon name="phase" size={12} />
             Phase {phase.id}
           </div>
-          <span className={`${styles.badge} ${styles[`badge${gateStatus(phase)}`]}`}>
-            <GlyphIcon name={gateGlyph(gateStatus(phase))} size={10} />
-            {gateStatus(phase)}
+          <span className={`${styles.badge} ${styles[`badge${gateStatus(phase, project)}`]}`}>
+            <GlyphIcon name={gateGlyph(gateStatus(phase, project))} size={10} />
+            {gateStatus(phase, project)}
           </span>
         </div>
       ))}

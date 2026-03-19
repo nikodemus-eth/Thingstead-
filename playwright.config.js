@@ -1,7 +1,7 @@
 // @ts-check
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = Number(process.env.PORT || 4173);
+const PORT = Number(process.env.PORT || 4273);
 const HOST = process.env.HOST || "127.0.0.1";
 const BASE_URL = process.env.PLAYWRIGHT_BASE_URL || `http://${HOST}:${PORT}`;
 

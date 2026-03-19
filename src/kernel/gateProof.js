@@ -13,6 +13,7 @@
 
 import { sha256HexFromString, stableStringify } from "./hash.js";
 import { isArtifactWaived, isArtifactComplete, computeArtifactStatus, evaluateArtifactRationale } from "./artifactEvaluator.js";
+import { countNonWhitespaceChars } from "./textMetrics.js";
 
 // ---------------------------------------------------------------------------
 // Proof generation
@@ -52,11 +53,11 @@ export function generateGateProof(phase, resolveTemplate, policy, decision, acto
     };
 
     // Include waiver details if waived.
+    // countNonWhitespaceChars strips zero-width Unicode chars — intentional hardening
+    // against padding attacks. Proofs generated before this change may hash differently.
     if (waived && artifact.waiver) {
       snapshot.waiver = {
-        rationale_length: typeof artifact.waiver.rationale === "string"
-          ? artifact.waiver.rationale.replace(/\s+/g, "").length
-          : 0,
+        rationale_length: countNonWhitespaceChars(artifact.waiver.rationale),
         waived_at: artifact.waiver.waived_at || null,
         waived_by: artifact.waiver.waived_by || null,
       };

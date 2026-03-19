@@ -8,7 +8,7 @@ import styles from "./PhaseNav.module.css";
 
 const EMPTY_PHASES = [];
 
-function phaseMetrics(phase) {
+function phaseMetrics(phase, project) {
   const artifacts = phase?.artifacts || [];
   const total = artifacts.length;
   const completed = artifacts.filter((a) => isArtifactComplete(a, phase.id)).length;
@@ -16,7 +16,7 @@ function phaseMetrics(phase) {
   const gateBlockingRemaining = artifacts.filter(
     (a) => a.isGateBlocking && !isArtifactWaived(a) && !isArtifactComplete(a, phase.id)
   ).length;
-  const gateReady = isGateReady(phase);
+  const gateReady = isGateReady(phase, project);
   const decided = phase?.goNoGoDecision?.status === "go" || phase?.goNoGoDecision?.status === "no-go";
   return { total, completed, waivers, gateBlockingRemaining, gateReady, decided };
 }
@@ -92,7 +92,7 @@ export default function PhaseNav({ currentPhaseId, onSelectPhase }) {
         transition={{ duration: 0.25, ease: "easeOut" }}
       >
         {phases.map((phase) => {
-          const metrics = phaseMetrics(phase);
+          const metrics = phaseMetrics(phase, state.currentProject);
           const isActive = phase.id === currentPhaseId;
           const phaseColor = phase.color;
           const colorStyle = phaseColor && isActive

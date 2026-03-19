@@ -23,7 +23,7 @@ import {
   deleteRemoteProject,
 } from "../utils/lanSync.js";
 import { randomUUID } from "../utils/uuid.js";
-import { getPlan, loadAllPlans } from "../plans/registry.js";
+import { getPlan } from "../plans/registry.js";
 import GlyphIcon from "./GlyphIcon.jsx";
 import CreateModal from "./modals/CreateModal.jsx";
 import DeleteModal from "./modals/DeleteModal.jsx";

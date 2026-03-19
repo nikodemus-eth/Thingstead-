@@ -7,7 +7,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { stableStringify, sha256HexFromString, stableHashObject } from "./hash.js";
+import { stableStringify, sha256HexFromString } from "./hash.js";
 import {
   computeProjectIntegrity,
   verifyProjectIntegrity,

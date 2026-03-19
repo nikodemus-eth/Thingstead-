@@ -7,6 +7,7 @@
  */
 
 import { stableStringify, sha256HexFromString } from "./hash.js";
+import { countNonWhitespaceChars } from "./textMetrics.js";
 
 // ---------------------------------------------------------------------------
 // Canonical representation
@@ -95,7 +96,7 @@ export function verifyProjectIntegrity(project) {
   for (const phase of project.phases || []) {
     for (const artifact of phase.artifacts || []) {
       if (artifact.waiver?.waived && typeof artifact.waiver.rationale === "string") {
-        if (artifact.waiver.rationale.replace(/\s+/g, "").length < 20) {
+        if (countNonWhitespaceChars(artifact.waiver.rationale) < 20) {
           warnings.push(
             `Artifact "${artifact.name || artifact.id}" has a short waiver rationale (< 20 non-whitespace chars).`
           );

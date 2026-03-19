@@ -123,6 +123,7 @@ describe.sequential("OpenClaw API", () => {
     expect(body.project.plan_id).toBe("cpmai");
     expect(body.project.openclaw.linkedAgentIds).toEqual([]);
     expect(body.project.openclaw.advisoryDrafts).toEqual({});
+    expect(body.project.phases.length).toBeGreaterThan(0);
   });
 
   it("POST /api/openclaw/projects returns 400 when name is missing", async () => {
@@ -266,8 +267,7 @@ describe.sequential("OpenClaw API", () => {
     const getBody = await getRes.json();
     expect(getBody.project.openclaw.advisoryDrafts["draft-1"].content).toBe("Agent draft content");
     expect(typeof getBody.project.openclaw.advisoryDrafts["draft-1"].createdAt).toBe("string");
-    // phases must remain the empty array from creation
-    expect(getBody.project.phases).toEqual([]);
+    expect(getBody.project.phases.length).toBeGreaterThan(0);
   });
 
   it("POST /api/openclaw/proposals returns 404 for unknown project", async () => {
@@ -281,7 +281,7 @@ describe.sequential("OpenClaw API", () => {
 
   // ── Gate ─────────────────────────────────────────────────────────────────
 
-  it("GET /api/openclaw/gate/:id/:phase returns advisory stub", async () => {
+  it("GET /api/openclaw/gate/:id/:phase returns real advisory analysis", async () => {
     const createRes = await fetch(`${baseUrl}/api/openclaw/projects`, {
       method: "POST",
       headers: JSON_WRITE_HEADERS,
@@ -292,10 +292,25 @@ describe.sequential("OpenClaw API", () => {
     const res = await fetch(`${baseUrl}/api/openclaw/gate/${project.id}/1`);
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body.ready).toBe(true);
+    expect(body.ready).toBe(false);
     expect(body.advisory).toBe(true);
     expect(body.projectId).toBe(project.id);
     expect(body.phaseNumber).toBe(1);
+  });
+
+  it("GET /api/openclaw/gate/:id/:phase reports missing phases without pretending readiness", async () => {
+    const createRes = await fetch(`${baseUrl}/api/openclaw/projects`, {
+      method: "POST",
+      headers: JSON_WRITE_HEADERS,
+      body: JSON.stringify({ name: "Missing Phase Project", planId: "cpmai" }),
+    });
+    const { project } = await createRes.json();
+
+    const res = await fetch(`${baseUrl}/api/openclaw/gate/${project.id}/99`);
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.ready).toBe(false);
+    expect(body.reason).toBe("PHASE_NOT_FOUND");
   });
 
   it("GET /api/openclaw/gate/:id/:phase returns 404 for unknown project", async () => {

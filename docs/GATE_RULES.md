@@ -30,7 +30,9 @@ A phase gate is **ready** when every artifact where `isGateBlocking === true` sa
 
 Non-blocking artifacts (`isGateBlocking === false`) never prevent gate readiness.
 
-**Source:** `src/utils/gateLogic.js` → `isGateReady(phase)`
+The app resolves gate readiness with the active project context, so track policy and project policy are included when present.
+
+**Source:** `src/utils/gateLogic.js` → `isGateReady(phase, project)`
 
 ---
 
@@ -142,7 +144,7 @@ Once a gate is **ready**, a decision can be recorded on the phase.
 | `"solo"` | >= 30 **non-whitespace** characters |
 | `"team"` | No minimum |
 
-Solo mode validation: `notes.trim().replace(/\s+/g, "").length >= 30`
+Solo mode validation counts only meaningful characters; zero-width and Unicode spacing characters do not satisfy the minimum.
 
 Error if violated: _"Solo mode requires attestation notes (minimum 30 non-whitespace characters)."_
 

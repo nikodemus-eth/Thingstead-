@@ -9,6 +9,8 @@
  * - "strict": basic + placeholder blacklist + heading-only blacklist
  */
 
+import { countNonWhitespaceChars } from "./textMetrics.js";
+
 // ---------------------------------------------------------------------------
 // Blacklists
 // ---------------------------------------------------------------------------
@@ -51,7 +53,7 @@ export function evaluateRationale(rationale, rationalePolicy) {
   const messages = [];
   const text = typeof rationale === "string" ? rationale : "";
   const trimmed = text.trim();
-  const nonWhitespace = trimmed.replace(/\s+/g, "").length;
+  const nonWhitespace = countNonWhitespaceChars(trimmed);
   const required = rationalePolicy.required === true;
   const minLength = rationalePolicy.min_length || 0;
   const mode = rationalePolicy.quality_mode || "basic";
