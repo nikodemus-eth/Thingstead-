@@ -9,6 +9,7 @@ import aipoGovernanceDef from "./aipo-governance/definition.json";
 import pmiWaterfallDef from "./pmi-waterfall/definition.json";
 import pmiAgileDef from "./pmi-agile/definition.json";
 import aatDef from "./aat/definition.json";
+import actDef from "./act/definition.json";
 
 const PLAN_DEFINITIONS = {
   cpmai: cpmaiDef,
@@ -16,6 +17,7 @@ const PLAN_DEFINITIONS = {
   "pmi-waterfall": pmiWaterfallDef,
   "pmi-agile": pmiAgileDef,
   aat: aatDef,
+  act: actDef,
 };
 
 /**
