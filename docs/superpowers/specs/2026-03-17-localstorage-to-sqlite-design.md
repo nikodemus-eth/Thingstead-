@@ -132,13 +132,24 @@ IndexedDB chosen over OPFS because it works in all contexts (main thread, incogn
 ## Testing
 
 - Existing 526 tests pass with setup changes only (no test file modifications needed)
-- New test file: `src/utils/sqliteDb.test.js` (~15-20 tests)
+- New test file: `src/utils/sqliteDb.test.js` (11 tests)
   - KV CRUD operations
   - `kvSetMany` atomicity (partial failure rolls back)
   - `resetDb` clears all data
   - localStorage migration: seed localStorage → `initDb()` → verify SQLite has data, localStorage cleared
-  - `getStorageUsage` via SQL
 - `better-sqlite3` provides identical synchronous SQL behavior in Node
+
+### Red Team / Adversarial Tests (added 2026-03-18)
+
+130 additional tests across 5 files covering adversarial edge cases:
+
+- `src/kernel/integrity.redteam.test.js` (25 tests) — tampered hashes, `stableStringify` edge cases (NaN, circular refs, `__proto__`, unicode), structural integrity manipulation
+- `src/kernel/ledger.redteam.test.js` (19 tests) — chain tampering, entry deletion/insertion/reordering, timestamp regression attacks, special characters in payloads
+- `src/kernel/policy.redteam.test.js` (33 tests) — fail-closed behavior, Unicode whitespace bypass in rationale validation, gate attestation bypass, waiver budget edge cases
+- `src/utils/sqliteDb.redteam.test.js` (22 tests) — SQL injection via key names, NULL bytes, emoji, NOT NULL constraint enforcement, atomicity under failure, large payloads
+- `src/utils/validation/redteam.test.js` (31 tests) — malicious imports, schema version attacks, referential integrity violations, fail-fast mode
+
+**Bugs discovered:** `resolveConstraint` infinite recursion on unknown paths; zero-width Unicode bypass in waiver rationale validation; strict ISO8601 format rejecting valid timestamps without milliseconds.
 
 ## New Dependencies
 

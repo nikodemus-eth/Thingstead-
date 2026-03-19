@@ -68,13 +68,26 @@ Rules:
 - All timestamps are stored as UTC ISO8601.
 - Markdown rendering is sanitized (no raw HTML).
 
-## 4. Storage Strategy (Per-Project localStorage Keys)
-Per-project storage keys. No global blob.
+## 4. Storage Strategy (SQLite KV with IndexedDB Persistence)
+Per-project storage using a client-side SQLite database via `@sqlite.org/sqlite-wasm`.
+The database runs entirely in-memory with synchronous reads/writes; persistence is
+handled by debounced serialization to IndexedDB.
 
-Keys:
+**Backend:**
+- Browser: `@sqlite.org/sqlite-wasm` (in-memory WASM, serialized to IndexedDB)
+- Node/tests: `better-sqlite3` (in-memory native, no persistence)
+
+**Schema:**
+```sql
+CREATE TABLE kv (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+```
+
+**KV keys** (same as legacy localStorage keys — values are JSON strings):
 - `cpmai-project-index`
 - `cpmai-project-{projectId}`
 - `cpmai-settings`
+- `cpmai-signing-keypair-v1`
 
 `cpmai-project-index`:
 ```
@@ -108,6 +121,9 @@ Keys:
   "theme": "light | dark"
 }
 ```
+
+**Exception:** `src/utils/lanSync.js` uses `localStorage` directly for the
+`thingstead:disableLanSync` flag (cross-tab BroadcastChannel sync).
 
 ## 5. AI Guardrails (Must / Must Not)
 ### Must
