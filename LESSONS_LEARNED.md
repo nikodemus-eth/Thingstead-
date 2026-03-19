@@ -110,3 +110,30 @@
 - `.wasm` files need `assetsInclude` so Vite serves them with correct MIME types
 - Cross-origin isolation headers (COOP/COEP) are required for `SharedArrayBuffer`, which the WASM module uses for OPFS persistence
 - `better-sqlite3` warnings in production build (`fs`/`path` externalized) are harmless — the `IS_NODE` branch is dead code in the browser
+
+## Red Team Testing
+
+### Recursive Fallback Guard Pattern
+- `resolveConstraint` in `policy.js` has an infinite recursion bug: when a path doesn't exist in `DEFAULT_POLICY`, the fallback line recurses without checking if `source === DEFAULT_POLICY` already
+- General lesson: **any function that falls back to a "default" source must guard against the default source also missing the path** — either check `if (source === defaultSource) return undefined` or use a separate `lookupInDefault()` function with no recursion
+- The fix is a one-line guard, but the pattern is important to catch in code review
+
+### JavaScript `\s` Does Not Match All Unicode Whitespace
+- `rationale.replace(/\s+/g, "").length` only strips ASCII whitespace (space, tab, newline, etc.)
+- Unicode whitespace characters like `\u200B` (zero-width space), `\u2003` (em space), `\uFEFF` (BOM) are NOT matched by `\s`
+- For security-sensitive length checks (rationale minimums, attestation notes), consider using a Unicode-aware regex like `/[\s\u200B\u200C\u200D\uFEFF\u00A0\u2000-\u200A\u2028\u2029]/g`
+- This applies to both `policyEnforcer.js` (waiver rationale) and `integrity.js` (waiver rationale warning)
+
+### Parameterized SQL Prevents Injection in SQLite KV
+- Keys like `'; DROP TABLE kv; --` and UNION injection attempts are harmless because all KV operations use parameterized prepared statements (`db.prepare().run(key, value)`)
+- Never use string interpolation for SQL in the KV layer — the `getStmt` cache pattern ensures all queries go through `db.prepare()`
+
+### Strict ISO8601 Validation Trade-off
+- `isIso8601()` uses `date.toISOString() === value` which requires exact format including `.000Z` milliseconds
+- This rejects valid ISO8601 timestamps like `"2025-01-01T00:00:00Z"` (no milliseconds) or `"2025-01-01T00:00:00+00:00"` (offset format)
+- This is a deliberate strictness choice — it prevents ambiguity in canonical forms — but it can cause import failures with external tools that use different ISO8601 formats
+
+### Red Team Tests as Separate Files
+- Naming convention: `*.redteam.test.js` keeps adversarial tests organizationally distinct from happy-path tests
+- Red team tests verify **rejection** behavior (fail-closed, hash mismatches, constraint violations) rather than acceptance
+- Discovered bugs should be documented with `KNOWN BUG:` prefix in test names and assertions that verify the *current* (buggy) behavior — this creates regression tests that will break when the bug is fixed, prompting the fix to update the test

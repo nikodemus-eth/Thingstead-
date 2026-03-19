@@ -204,3 +204,33 @@ Migrated all `cpmai-*` storage from `localStorage` to an in-memory SQLite databa
 ### Test results
 - 537 unit tests pass (41 test files, +11 new sqliteDb tests), 0 failures
 - Production build succeeds (WASM binary bundled at ~860 KB)
+
+---
+
+## 2026-03-18: Red Team Test Coverage
+
+### What was done
+Added 130 adversarial/red-team tests across 5 new test files, targeting security boundaries, data integrity, and fail-closed behavior that were not covered by the existing 537-test suite.
+
+**New test files:**
+- `src/kernel/integrity.redteam.test.js` — 25 tests for tampered hashes, stableStringify edge cases (NaN, Infinity, circular refs, `__proto__`, unicode, empty strings), and structural integrity manipulation.
+- `src/kernel/ledger.redteam.test.js` — 19 tests for tampered chain entries, forged hashes, chain link manipulation (broken prev_hash, deleted/inserted/reordered entries), timestamp regression attacks, and special characters in payloads.
+- `src/kernel/policy.redteam.test.js` — 33 tests for fail-closed behavior, Unicode whitespace bypass in waiver rationales, gate decision attestation bypass, waiver budget edge cases, and adversarial policy compilation.
+- `src/utils/sqliteDb.redteam.test.js` — 22 tests for SQL injection via key names, special characters (NULL bytes, newlines, emoji, unicode), NOT NULL constraint enforcement, kvSetMany atomicity under failure, large payloads (1MB), and key overwrite behavior.
+- `src/utils/validation/redteam.test.js` — 31 tests for non-object project inputs, schema version attacks, phase/artifact structure attacks, gate decision validity, comment validation, audit log referential integrity, and fail-fast mode.
+
+### Bugs discovered
+1. **`resolveConstraint` infinite recursion** (`src/kernel/policy.js:110`): When a dot-separated path doesn't exist in `DEFAULT_POLICY`, the fallback `return resolveConstraint(DEFAULT_POLICY, path)` recurses infinitely because it doesn't check if `source === DEFAULT_POLICY`. Triggered by unknown artifact categories in `resolveWaiverMinLength`. Documented as `KNOWN BUG` in test. Fix: add `if (source === DEFAULT_POLICY) return undefined;` guard.
+
+2. **Zero-width Unicode space bypass** in waiver rationale validation: `rationale.replace(/\s+/g, "").length` uses JavaScript's `\s` which only matches ASCII whitespace. Characters like `\u200B` (zero-width space), `\u2003` (em space), and `\uFEFF` (BOM) pass the check. An attacker could submit a rationale of 20+ invisible Unicode characters. Documented in test as known limitation.
+
+3. **Strict ISO8601 format requirement**: `isIso8601()` in `normalizeProject.js` requires exact `Date.toISOString()` format (with `.000Z` milliseconds). Timestamps like `"2025-01-01T00:00:00Z"` are rejected despite being valid ISO8601. This is a strict validation choice rather than a bug, but it could cause import failures with external tools that emit timestamps without milliseconds.
+
+### Key decisions
+- **Red team tests are separate files** (`*.redteam.test.js`) rather than mixed into existing test files — keeps adversarial tests organizationally distinct from happy-path tests.
+- **Known bugs documented in-test** with `KNOWN BUG:` prefix — the test assertions verify the buggy behavior so it's tracked rather than silently accepted.
+- **Zero-width Unicode test documents the limitation** rather than fixing it — fixing requires changing the regex in policyEnforcer.js and integrity.js, which should be a separate decision.
+
+### Test results
+- 667 unit tests pass (46 test files, +130 new red team tests), 0 failures
+- Production build unaffected (tests only)
