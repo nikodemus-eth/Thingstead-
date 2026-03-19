@@ -182,3 +182,26 @@
 - A seed factory function (e.g., `createBoundedSummarizationAgentSeed`) proves the full integration path: plan → builder → artifacts → field_values → gate checks → pass
 - Seeds should populate realistic starter data that passes all gate checks — this makes them immediately useful for UI development, integration testing, and demos
 - The seed must use the plan's real builder (`buildNewAatProject`) and layer field_values on top, rather than constructing a project from scratch — this ensures the seed stays compatible with builder changes
+
+## Accessibility (WCAG 2.1 AA)
+
+### eslint-plugin-jsx-a11y Catches Collateral Damage
+- Adding `aria-label` to a search input caused 3 integration test failures because the label text ("Search artifacts, phases, notes, rationale") contained words that existing `getByText(/rationale/i)` queries also matched
+- Fix: use a concise aria-label ("Search project content") that doesn't overlap with field-level text patterns
+- General lesson: accessible names should be unique enough to avoid colliding with existing text content in the DOM
+
+### Table Captions vs aria-label
+- `<caption className="sr-only">` is the semantic HTML approach for table descriptions, but testing-library's `getByText` finds caption text even when visually hidden
+- For tables where the caption text would collide with existing label queries, `aria-label` on the `<table>` element is a cleaner alternative — axe-core accepts both approaches
+
+### Frozen Policy Objects Break Test Mutations
+- When `compilePolicyForTrack` returns frozen policy objects (via `Object.freeze` in `trackPolicies.js`), red team tests that mutate `project.policy.aat.*` throw `TypeError: Cannot assign to read only property`
+- Fix: deep-copy the policy in test helpers with `JSON.parse(JSON.stringify(project.policy))`
+- General lesson: frozen constants are good for production safety but require test helpers to create mutable copies
+
+## Content & Guidance Layers
+
+### Rationale Guidance as a Content Registry
+- Rationale guidance is content, not logic — it belongs in a separate registry (`rationaleGuidance.js`) keyed by `templateId/sectionId`, not hardcoded in components
+- The fallback pattern (section-specific → baseline) keeps the system extensible without requiring every template to define custom guidance
+- Each guidance block has three parts: WHY THIS MATTERS, WHAT GOOD LOOKS LIKE, GATE READINESS — this structure is consistent across all contexts (artifact rationale, waiver rationale, gate decision attestation)

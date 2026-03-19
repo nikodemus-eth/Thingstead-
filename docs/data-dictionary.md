@@ -292,6 +292,7 @@ The root entity. Stored as a single JSON blob at `cpmai-project-{id}`.
 | Artifact status | `"not-started"` \| `"in-progress"` \| `"complete"` \| `"waived"` | `field_values` + `waiver` |
 | Template binding | `"verified"` \| `"unverified"` \| `"mismatch"` \| ... | `template_id` vs registry |
 | Storage usage | `{ usedBytes, usagePercent, isWarning, isCritical }` | SQLite query on kv table |
+| Rationale guidance | `{ why, goodLooksLike, gateText }` | `getRationaleGuidance(templateId, sectionId)` with AAT overrides → baseline fallback |
 
 ---
 

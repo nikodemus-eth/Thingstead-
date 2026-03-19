@@ -21,6 +21,7 @@ export default function GoNoGoDecision({ phase, governanceMode = "team", onDecis
     attestation_type: "team_decision",
   };
   const isDecided = decision.status === "go" || decision.status === "no-go";
+  const attestationType = governanceMode === "solo" ? "solo_attestation" : "team_decision";
 
   const handleDecision = (status) => {
     if (governanceMode === "solo" && !isValidSoloAttestation(notes)) {
@@ -33,8 +34,7 @@ export default function GoNoGoDecision({ phase, governanceMode = "team", onDecis
       status,
       decidedAt: new Date().toISOString(),
       notes,
-      attestation_type:
-        governanceMode === "solo" ? "solo_attestation" : "team_decision",
+      attestation_type: attestationType,
     };
     if (typeof onDecision === "function") onDecision(payload);
   };
@@ -44,8 +44,7 @@ export default function GoNoGoDecision({ phase, governanceMode = "team", onDecis
       status: "pending",
       decidedAt: null,
       notes: "",
-      attestation_type:
-        governanceMode === "solo" ? "solo_attestation" : "team_decision",
+      attestation_type: attestationType,
     };
     setNotes("");
     setError("");

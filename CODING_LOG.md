@@ -1,5 +1,48 @@
 # Coding Log — Thingstead+
 
+## 2026-03-19: Rationale Guidance Content Layer
+
+### What was done
+Populated the existing rationale explanation panel with governance-oriented, task-specific guidance content. Every rationale area now shows three blocks: WHY THIS MATTERS, WHAT GOOD LOOKS LIKE, GATE READINESS.
+
+**New files:**
+- `src/utils/rationaleGuidance.js` — Registry with generic baseline + 33 AAT section-specific overrides
+- `src/utils/rationaleGuidance.test.js` — 10 tests for fallback and override behavior
+
+**Modified files:**
+- `src/components/ArtifactEditor.jsx` — Guided mode rationale step now calls `getRationaleGuidance(templateId, sectionId)` instead of hardcoded strings
+- `src/components/WaiverPanel.jsx` — Shows waiver-specific guidance from `WAIVER_GUIDANCE`
+- `src/components/GoNoGoDecision.jsx` — Shows gate decision guidance from `GATE_DECISION_GUIDANCE` in both solo and team modes
+
+### Test results
+- 762 tests pass (52 files), 0 failures
+
+---
+
+## 2026-03-19: WCAG 2.1 AA Accessibility Pass
+
+### What was done
+Full UI accessibility pass targeting US Federal Section 508 and State of Oregon compliance (WCAG 2.1 Level AA).
+
+**Tooling:** Added `eslint-plugin-jsx-a11y` (lint-time) and `vitest-axe` (runtime axe-core scans).
+
+**Fixes across 25 files:**
+- Color contrast: disabled text raised from 3:1 to 5.5:1
+- Form semantics: fieldset/legend on checklists, gate decisions, waivers
+- Modal accessibility: aria-labelledby + aria-describedby on all 6 modals
+- Table semantics: scope="col" on all th elements, aria-label on data tables
+- ARIA relationships: aria-controls on PhaseNav tabs, aria-live on search results
+- Interactive labels: aria-label on icon-only buttons
+- Document title: dynamic updates on view/project changes
+- Notice timing: 2.5s → 8s with dismiss button
+- Dashboard: tabindex + role="region" on widget cards
+- Created `ACCESSIBILITY.md`
+
+### Test results
+- 752 tests pass (51 files), 0 failures
+
+---
+
 ## 2026-03-19: Optimization & Corrections Pass
 
 ### What was done

@@ -13,7 +13,7 @@ import {
 } from "../utils/templateHelpers.js";
 import { computeArtifactStatus, isArtifactComplete, isArtifactWaived } from "../utils/artifactState.js";
 import { statusLabel } from "../utils/statusHelpers.js";
-import { getRationaleGuidance, RATIONALE_BASELINE } from "../utils/rationaleGuidance.js";
+import { getRationaleGuidance } from "../utils/rationaleGuidance.js";
 import { guidanceForTemplateField } from "../utils/fieldGuidance.js";
 import { AIPO_PLAN_ID } from "../plans/aipo-governance/index.js";
 
@@ -283,7 +283,7 @@ export default function ArtifactEditor({
         ? "If this artifact is gate-blocking, notes contribute to meeting required completion criteria."
         : "Notes improve reviewability even when not gate-blocking.",
     };
-  }, [currentStep, isGateBlocking]);
+  }, [currentStep, isGateBlocking, artifact?.template_id]);
 
   if (!artifact) return null;
 
@@ -302,7 +302,6 @@ export default function ArtifactEditor({
         <span style={{ opacity: 0.85, marginLeft: 8 }}>
           {computedLabel}
           {isWaived ? " (Waiver)" : ""}
-          {isComplete && !isWaived ? "" : ""}
         </span>
       </div>
 
