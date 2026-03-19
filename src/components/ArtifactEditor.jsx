@@ -13,6 +13,7 @@ import {
 } from "../utils/templateHelpers.js";
 import { computeArtifactStatus, isArtifactComplete, isArtifactWaived } from "../utils/artifactState.js";
 import { statusLabel } from "../utils/statusHelpers.js";
+import { getRationaleGuidance, RATIONALE_BASELINE } from "../utils/rationaleGuidance.js";
 import { guidanceForTemplateField } from "../utils/fieldGuidance.js";
 import { AIPO_PLAN_ID } from "../plans/aipo-governance/index.js";
 
@@ -273,13 +274,7 @@ export default function ArtifactEditor({
       return guidanceForTemplateField(currentStep.field, isGateBlocking);
     }
     if (currentStep.kind === "rationale") {
-      return {
-        why: "Rationale captures the reason behind decisions, waivers, and claims. It makes the work reviewable and auditable.",
-        goodLooksLike: "Write clearly enough that a reviewer can agree or disagree with evidence. Avoid vague statements.",
-        gateText: isGateBlocking
-          ? "If this artifact is gate-blocking, clear rationale often determines whether the gate can be passed (or waived)."
-          : "Rationale improves auditability and supports downstream decisions.",
-      };
+      return getRationaleGuidance(artifact?.template_id, currentStep.sectionId);
     }
     return {
       why: "Notes are the working record: analysis, assumptions, links, and decisions. They become the artifact's paper trail.",

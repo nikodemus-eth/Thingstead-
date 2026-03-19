@@ -1,5 +1,6 @@
 import { useState } from "react";
 import GlyphIcon from "./GlyphIcon.jsx";
+import { WAIVER_GUIDANCE } from "../utils/rationaleGuidance.js";
 import styles from "./ArtifactList.module.css";
 
 export default function WaiverPanel({ artifact, actorId, onWaiverChange }) {
@@ -51,9 +52,11 @@ export default function WaiverPanel({ artifact, actorId, onWaiverChange }) {
         {waived && (
           <>
             <label htmlFor="waiver-rationale">Waiver rationale (20+ chars)</label>
+            <div className={styles.helpText}>{WAIVER_GUIDANCE.why}</div>
             <textarea
               id="waiver-rationale"
               aria-label="Waiver rationale"
+              placeholder="State why completion is not feasible or appropriate. Reference constraints, scope decisions, or risk trade-offs."
               value={rationale}
               onChange={(e) => setRationale(e.target.value)}
             />

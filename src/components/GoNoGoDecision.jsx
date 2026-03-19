@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { isGateReady } from "../utils/gateLogic.js";
+import { GATE_DECISION_GUIDANCE } from "../utils/rationaleGuidance.js";
 import GlyphIcon from "./GlyphIcon.jsx";
 import styles from "./GoNoGoDecision.module.css";
 
@@ -101,12 +102,10 @@ export default function GoNoGoDecision({ phase, governanceMode = "team", onDecis
         }}
         className={styles.textarea}
       />
-      {governanceMode === "solo" && (
-        <div className={styles.hint}>
-          <GlyphIcon name="warning" size={12} />
-          Solo governance event: include clear rationale and decision consequences.
-        </div>
-      )}
+      <div className={styles.hint}>
+        <GlyphIcon name="warning" size={12} />
+        {GATE_DECISION_GUIDANCE.why}
+      </div>
       {error && <div className={styles.error}>{error}</div>}
       <fieldset className="a11y-group">
         <legend>Gate Decision</legend>
