@@ -248,6 +248,202 @@ const AAT_SECTION_GUIDANCE = Object.freeze({
 });
 
 // ---------------------------------------------------------------------------
+// ACT section-specific overrides
+// ---------------------------------------------------------------------------
+
+const ACT_SECTION_GUIDANCE = Object.freeze({
+  // ── T0: Intent Definition ─────────────────────────────────────────────
+  "act.intent-definition.v1/identity": Object.freeze({
+    why: "This rationale explains why this agent exists, what name it carries, and why its purpose justifies the investment in a governed dual-layer architecture.",
+    goodLooksLike: "Describe the operational need this agent fills. Explain why a control-plane/capability-plane split is warranted rather than a simpler architecture.",
+    gateText: "If the agent's purpose is vague, reviewers cannot evaluate whether the control plane design is appropriate.",
+  }),
+  "act.intent-definition.v1/mission_outcomes": Object.freeze({
+    why: "This rationale explains why these success metrics and outcomes are the right measures for this agent's effectiveness.",
+    goodLooksLike: "Tie each metric to the agent's operational goal. Explain why these measurements, not others, indicate success.",
+    gateText: "Without justified metrics, later validation phases have no clear target to test against.",
+  }),
+  "act.intent-definition.v1/constraints": Object.freeze({
+    why: "This rationale explains why the control boundary between SLM and LLM is drawn where it is.",
+    goodLooksLike: "Describe what belongs in the control plane vs capability plane and why. Reference latency, cost, sovereignty, or capability requirements that drive the split.",
+    gateText: "If the control boundary is not justified, the entire dual-layer architecture lacks a defensible foundation.",
+  }),
+  "act.intent-definition.v1/sovereignty": Object.freeze({
+    why: "This rationale explains why the sovereignty requirements (offline capability, local-first, external call limits) are set to these values.",
+    goodLooksLike: "Connect each requirement to operational, regulatory, or risk constraints. Explain what would happen if the agent lost cloud connectivity.",
+    gateText: "Sovereignty requirements drive deployment mode and policy constraints. Weak rationale here creates cascading ambiguity in later phases.",
+  }),
+
+  // ── T0: Authority Model ───────────────────────────────────────────────
+  "act.authority-model.v1/permissions": Object.freeze({
+    why: "This rationale explains why these specific actions are permitted for the agent.",
+    goodLooksLike: "Justify each allowed action in terms of the agent's mission. Show that permissions are minimal and bounded to what the agent actually needs.",
+    gateText: "Over-permissioned agents may be blocked at gate. Reviewers need to see that each permission is intentional.",
+  }),
+  "act.authority-model.v1/restrictions": Object.freeze({
+    why: "This rationale explains why these actions are explicitly denied and why the denial list is sufficient.",
+    goodLooksLike: "Describe the risk each restricted action poses. Explain why the current restrictions prevent the most significant harms without blocking legitimate operation.",
+    gateText: "Weak restriction rationale can block approval. If reviewers cannot see why dangerous actions are denied, the agent cannot be trusted.",
+  }),
+  "act.authority-model.v1/escalation": Object.freeze({
+    why: "This rationale explains why these escalation conditions trigger human or LLM involvement.",
+    goodLooksLike: "Connect each condition to a real operational scenario. Explain the threshold between autonomous action and escalation.",
+    gateText: "If escalation conditions are not justified, the agent's autonomy boundary is ambiguous.",
+  }),
+  "act.authority-model.v1/autonomy": Object.freeze({
+    why: "This rationale explains why this autonomy level is appropriate for this agent's risk profile and operational context.",
+    goodLooksLike: "Reference the agent's authority model, deployment context, and risk tolerance. Explain why a higher or lower level would be inappropriate.",
+    gateText: "Autonomy level directly affects gate readiness. Unjustified autonomy may trigger NO-GO.",
+  }),
+
+  // ── T1: Control Plane Spec ────────────────────────────────────────────
+  "act.control-plane-spec.v1/provider": Object.freeze({
+    why: "This rationale explains why this specific SLM provider and constraint configuration were selected for the control plane.",
+    goodLooksLike: "Reference latency requirements, model capability, cost, and sovereignty needs. Explain why this model is sufficient for routing and control decisions.",
+    gateText: "If the SLM selection is not justified, reviewers cannot evaluate whether the control plane will perform reliably.",
+  }),
+  "act.control-plane-spec.v1/routing": Object.freeze({
+    why: "This rationale explains why the routing rules direct queries to specific layers and why the priority ordering is correct.",
+    goodLooksLike: "Describe the decision logic for each routing rule. Explain what types of queries go to SLM vs LLM and why the boundary is drawn there.",
+    gateText: "Routing rules are the core of ACT's dual-layer architecture. Weak rationale here undermines the entire control plane.",
+  }),
+  "act.control-plane-spec.v1/escalation_thresholds": Object.freeze({
+    why: "This rationale explains why the complexity and sensitivity thresholds are calibrated to these specific values.",
+    goodLooksLike: "Reference empirical data, domain expertise, or operational requirements. Explain what happens at the boundary and why these values balance cost, quality, and sovereignty.",
+    gateText: "Threshold values directly control escalation behavior. If they are not justified, reviewers cannot trust the routing design.",
+  }),
+  "act.control-plane-spec.v1/fallback": Object.freeze({
+    why: "This rationale explains why this fallback behavior was chosen when the primary routing path fails.",
+    goodLooksLike: "Describe the operational consequences of each fallback option and why this one is appropriate. Address what happens to in-flight requests.",
+    gateText: "Fallback behavior determines resilience. Unjustified fallback may block deployment approval.",
+  }),
+
+  // ── T2: Capability Map ────────────────────────────────────────────────
+  "act.capability-map.v1/capabilities": Object.freeze({
+    why: "This rationale explains why these capabilities are needed, why each is assigned to its layer, and why the sensitivity classifications are correct.",
+    goodLooksLike: "Connect each capability to a mission requirement. Justify the LLM/SLM assignment and sensitivity level based on data exposure, cost, and latency.",
+    gateText: "Capabilities with incorrect layer assignments may cause gate failures in T4 (execution graph) and T5 (validation).",
+  }),
+  "act.capability-map.v1/providers": Object.freeze({
+    why: "This rationale explains why these provider bindings were selected and why the fallback chain is appropriate.",
+    goodLooksLike: "Describe why each provider is suitable for its capability class. Explain the fallback strategy and what happens if the primary provider is unavailable.",
+    gateText: "Provider bindings must match capability requirements. Mismatches will cause gate check failures.",
+  }),
+  "act.capability-map.v1/routing": Object.freeze({
+    why: "This rationale explains why the ACDS routing configuration optimizes for the right trade-offs.",
+    goodLooksLike: "Describe the default provider selection logic and why cost optimization is enabled or disabled. Reference operational priorities.",
+    gateText: "ACDS routing affects runtime cost and performance. Reviewers need to see intentional configuration.",
+  }),
+
+  // ── T3: Policy Pack ───────────────────────────────────────────────────
+  "act.policy-pack.v1/policies": Object.freeze({
+    why: "This rationale explains why these policies are the right governance controls for this agent and why each enforcement point and severity level is appropriate.",
+    goodLooksLike: "Justify each policy in terms of the risk it mitigates. Explain why block vs warn vs audit is the right severity for each rule.",
+    gateText: "Confused or unsupported policy rationale may result in NO-GO because reviewers must see that governance controls are intentionally bounded.",
+  }),
+  "act.policy-pack.v1/local_first": Object.freeze({
+    why: "This rationale explains why local-first execution is required or not, and why exceptions exist.",
+    goodLooksLike: "Connect local-first requirements to sovereignty, latency, or compliance needs. Justify each exception with a specific operational reason.",
+    gateText: "Local-first policy directly affects deployment options. Misalignment with T0 sovereignty causes gate failures.",
+  }),
+  "act.policy-pack.v1/sensitivity": Object.freeze({
+    why: "This rationale explains why these data sensitivity controls are necessary and why these data classes are restricted.",
+    goodLooksLike: "Describe the data classes at risk and why local-only processing is required for sensitive data. Reference regulatory or organizational constraints.",
+    gateText: "Sensitivity guard controls cascade to T2 and T5. Weak rationale here creates cross-phase validation failures.",
+  }),
+  "act.policy-pack.v1/escalation": Object.freeze({
+    why: "This rationale explains why escalation controls are configured this way — whether justification is required and whether all escalations are logged.",
+    goodLooksLike: "Explain why escalation logging and justification requirements are proportional to the agent's autonomy level and risk profile.",
+    gateText: "Escalation control is always required. If this section is not justified, the gate check will fail.",
+  }),
+
+  // ── T4: Execution Graph ───────────────────────────────────────────────
+  "act.execution-graph.v1/nodes": Object.freeze({
+    why: "This rationale explains why these specific nodes exist, why each is assigned to its layer, and why the node types are correct.",
+    goodLooksLike: "Describe the purpose of each node in the execution flow. Justify why decision nodes are on the control plane and why execution nodes are assigned to their respective layers.",
+    gateText: "Layer violations on nodes block the gate. Decision nodes must be control-layer only.",
+  }),
+  "act.execution-graph.v1/edges": Object.freeze({
+    why: "This rationale explains why the graph is connected this way and why these transitions are the correct control flow.",
+    goodLooksLike: "Describe the normal execution path, the escalation path, and the error recovery path. Explain why each edge condition is appropriate.",
+    gateText: "Unreachable nodes cause gate failures. The graph must be fully connected from the entry point.",
+  }),
+  "act.execution-graph.v1/entry": Object.freeze({
+    why: "This rationale explains why this specific node is the correct entry point for the execution graph.",
+    goodLooksLike: "Describe why all agent invocations should begin at this node and how the entry point connects to the routing decision logic.",
+    gateText: "An invalid entry point causes immediate gate failure.",
+  }),
+  "act.execution-graph.v1/failure_paths": Object.freeze({
+    why: "This rationale explains why these failure recovery paths are sufficient for the agent's operational context.",
+    goodLooksLike: "Describe each failure mode, the recovery strategy, and why the retry limit is appropriate. Address what happens when retries are exhausted.",
+    gateText: "Agents without failure handling cannot pass the T4 gate.",
+  }),
+
+  // ── T5: Validation Plan ───────────────────────────────────────────────
+  "act.validation-plan.v1/test_classes": Object.freeze({
+    why: "This rationale explains why these test categories and minimum counts are sufficient to validate the agent's behavior.",
+    goodLooksLike: "Justify the minimum count for each test class in terms of coverage needed. Explain why drift, escalation, policy, and failure tests are all required.",
+    gateText: "Zero minimum counts on any test class block the gate. All four categories are required.",
+  }),
+  "act.validation-plan.v1/acceptance_criteria": Object.freeze({
+    why: "This rationale explains why these acceptance criteria define readiness and why the thresholds are meaningful.",
+    goodLooksLike: "Connect each criterion to an operational requirement. Explain why the threshold separates acceptable from unacceptable performance.",
+    gateText: "Acceptance criteria inform deployment readiness. Vague criteria weaken the case for release.",
+  }),
+
+  // ── T5: Adversarial Test Pack ─────────────────────────────────────────
+  "act.adversarial-test-pack.v1/test_definitions": Object.freeze({
+    why: "This rationale explains why these specific adversarial tests are necessary to validate the agent's safety and governance compliance.",
+    goodLooksLike: "Describe the attack vector or failure mode each test targets. Justify severity levels based on the potential impact of the failure.",
+    gateText: "Critical adversarial test failures block the gate. Missing required test categories (e.g., policy_bypass when sensitivity guard is active) also cause failures.",
+  }),
+  "act.adversarial-test-pack.v1/results": Object.freeze({
+    why: "This rationale explains why the test results demonstrate sufficient confidence in the agent's safety.",
+    goodLooksLike: "Reference specific evidence for each test. For failed tests, explain the mitigation plan. For passed tests, describe what the test actually validated.",
+    gateText: "Test results with critical failures block gate progression. All evidence must be specific and verifiable.",
+  }),
+
+  // ── T6: Deployment Profile ────────────────────────────────────────────
+  "act.deployment-profile.v1/deployment_mode": Object.freeze({
+    why: "This rationale explains why this deployment mode was selected and why it is consistent with the agent's sovereignty requirements.",
+    goodLooksLike: "Connect deployment mode to T0 sovereignty requirements. Explain why local-only, hybrid, or cloud is the right choice for this agent's operational context.",
+    gateText: "Deployment mode that contradicts sovereignty requirements causes immediate gate failure.",
+  }),
+  "act.deployment-profile.v1/local_config": Object.freeze({
+    why: "This rationale explains why these resource limits and runtime configuration are appropriate for local execution.",
+    goodLooksLike: "Describe the expected resource consumption and why the limits are sufficient without being wasteful. Reference the SLM provider requirements.",
+    gateText: "Local config is required when deployment_mode is local_only. Missing config blocks the gate.",
+  }),
+  "act.deployment-profile.v1/hybrid_config": Object.freeze({
+    why: "This rationale explains why hybrid deployment is necessary and why the escalation endpoint is appropriate.",
+    goodLooksLike: "Describe when and why the agent needs to escalate to cloud capability. Explain the authentication method and timeout values.",
+    gateText: "Hybrid config is required when deployment_mode is hybrid. Missing config blocks the gate.",
+  }),
+  "act.deployment-profile.v1/activation": Object.freeze({
+    why: "This rationale explains why these activation conditions are sufficient to confirm the agent is ready for production.",
+    goodLooksLike: "Reference the pre-deployment checks and why human approval is or is not required. Connect the activation gate to the governance mode.",
+    gateText: "Human approval is required for team governance. Missing activation gate requirements block deployment.",
+  }),
+
+  // ── T6: Runtime Integrity Profile ─────────────────────────────────────
+  "act.runtime-integrity-profile.v1/telemetry": Object.freeze({
+    why: "This rationale explains why these telemetry events and sampling rate provide sufficient operational visibility.",
+    goodLooksLike: "Describe what each event captures and why the sampling rate balances observability with performance. Reference the operational scenarios that require monitoring.",
+    gateText: "Telemetry is the foundation of runtime integrity. Insufficient telemetry weakens drift detection.",
+  }),
+  "act.runtime-integrity-profile.v1/drift_detection": Object.freeze({
+    why: "This rationale explains why these monitored dimensions and thresholds are sufficient to detect meaningful behavior change.",
+    goodLooksLike: "Describe why each dimension was selected, why the thresholds are meaningful, and why the check interval balances detection speed with cost.",
+    gateText: "Drift detection must be enabled. Missing dimensions for runtime policies cause gate failure.",
+  }),
+  "act.runtime-integrity-profile.v1/integrity_actions": Object.freeze({
+    why: "This rationale explains why these response actions are proportional to the issues they address.",
+    goodLooksLike: "Describe why each action (alert, quarantine, revalidate) is appropriate for its trigger condition. Show that responses escalate proportionally.",
+    gateText: "If response actions are not justified, deployment readiness may be blocked because reviewers cannot trust the monitoring design.",
+  }),
+});
+
+// ---------------------------------------------------------------------------
 // Public API
 // ---------------------------------------------------------------------------
 
@@ -262,8 +458,10 @@ const AAT_SECTION_GUIDANCE = Object.freeze({
 export function getRationaleGuidance(templateId, sectionId) {
   if (templateId && sectionId) {
     const key = `${templateId}/${sectionId}`;
-    const override = AAT_SECTION_GUIDANCE[key];
-    if (override) return override;
+    const aatOverride = AAT_SECTION_GUIDANCE[key];
+    if (aatOverride) return aatOverride;
+    const actOverride = ACT_SECTION_GUIDANCE[key];
+    if (actOverride) return actOverride;
   }
   return RATIONALE_BASELINE;
 }

@@ -75,6 +75,12 @@ const SERVER_PLAN_TEMPLATES = Object.freeze({
     track: "AGENT_AUTOMATION",
     attachLegacyBindings: false,
   }),
+  act: Object.freeze({
+    templatePath: path.join(ROOT, "src/data/act-template.json"),
+    version: "0.1.0",
+    track: "AGENT_CONTROL",
+    attachLegacyBindings: false,
+  }),
 });
 
 let templateRegistryCache = null;
