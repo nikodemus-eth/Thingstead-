@@ -66,6 +66,24 @@ const TRACK_CONFIGS = Object.freeze({
       gate: Object.freeze({ allow_no_go_continue: true }),
     }),
   }),
+
+  [GovernanceTrack.AGENT_AUTOMATION]: Object.freeze({
+    gateMode: GateMode.SEQUENTIAL,
+    changeControlMode: ChangeControlMode.FORMAL_CCB,
+    baselineLocking: false,
+    gateEnforcementLevel: GateEnforcementLevel.STRICT,
+    iterativePhaseIds: null,
+    policyOverrides: Object.freeze({
+      gate: Object.freeze({ allow_no_go_continue: false }),
+      waiver: Object.freeze({
+        friction: Object.freeze({
+          supplemental: Object.freeze({ rationale_min_length: 20 }),
+          conditional: Object.freeze({ rationale_min_length: 40 }),
+          core: Object.freeze({ rationale_min_length: 80 }),
+        }),
+      }),
+    }),
+  }),
 });
 
 // ---------------------------------------------------------------------------

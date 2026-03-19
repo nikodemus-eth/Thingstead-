@@ -3,13 +3,14 @@ import { getTrackPolicy, getRegisteredTracks } from "./trackPolicies.js";
 import { GovernanceTrack, GateMode, ChangeControlMode, GateEnforcementLevel } from "./governanceTracks.js";
 
 describe("getRegisteredTracks", () => {
-  it("returns all four tracks", () => {
+  it("returns all registered tracks", () => {
     const tracks = getRegisteredTracks();
     expect(tracks).toContain(GovernanceTrack.CPMAI);
     expect(tracks).toContain(GovernanceTrack.CPMAI_PLUS);
     expect(tracks).toContain(GovernanceTrack.PMI_WATERFALL);
     expect(tracks).toContain(GovernanceTrack.PMI_AGILE);
-    expect(tracks).toHaveLength(4);
+    expect(tracks).toContain(GovernanceTrack.AGENT_AUTOMATION);
+    expect(tracks).toHaveLength(5);
   });
 });
 

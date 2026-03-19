@@ -1,0 +1,126 @@
+{
+  "phases": [
+    {
+      "id": 1,
+      "name": "Agent Charter",
+      "code": "T1",
+      "color": { "bg": "#1A1A2E", "text": "#E0E0E0", "riskColor": "Indigo" },
+      "artifacts": [
+        {
+          "name": "Agent Charter",
+          "category": "core",
+          "isGateBlocking": true,
+          "templateSlug": "aat.agent-charter.v1"
+        },
+        {
+          "name": "Policy Card",
+          "category": "core",
+          "isGateBlocking": true,
+          "templateSlug": "aat.policy-card.v1"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Context Surface",
+      "code": "T2",
+      "color": { "bg": "#16213E", "text": "#E0E0E0", "riskColor": "Navy" },
+      "artifacts": [
+        {
+          "name": "Context Surface",
+          "category": "core",
+          "isGateBlocking": true,
+          "templateSlug": "aat.context-surface.v1"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Interface Contracts",
+      "code": "T3",
+      "color": { "bg": "#0F3460", "text": "#E0E0E0", "riskColor": "Blue" },
+      "artifacts": [
+        {
+          "name": "Interface Contract",
+          "category": "core",
+          "isGateBlocking": true,
+          "templateSlug": "aat.interface-contract.v1"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Capability Mapping",
+      "code": "T4",
+      "color": { "bg": "#533483", "text": "#E0E0E0", "riskColor": "Purple" },
+      "artifacts": [
+        {
+          "name": "Capability Map",
+          "category": "core",
+          "isGateBlocking": true,
+          "templateSlug": "aat.capability-map.v1"
+        },
+        {
+          "name": "Inference Routing Table",
+          "category": "core",
+          "isGateBlocking": true,
+          "templateSlug": "aat.inference-routing.v1"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Agent Validation",
+      "code": "T5",
+      "color": { "bg": "#E94560", "text": "#FFFFFF", "riskColor": "Red" },
+      "artifacts": [
+        {
+          "name": "Validation Plan",
+          "category": "core",
+          "isGateBlocking": true,
+          "templateSlug": "aat.validation-plan.v1"
+        },
+        {
+          "name": "Adversarial Test Pack",
+          "category": "core",
+          "isGateBlocking": true,
+          "templateSlug": "aat.adversarial-test-pack.v1"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Orchestration",
+      "code": "T6",
+      "color": { "bg": "#D4A017", "text": "#1A1A1A", "riskColor": "Gold" },
+      "artifacts": [
+        {
+          "name": "Orchestration Graph",
+          "category": "core",
+          "isGateBlocking": true,
+          "templateSlug": "aat.orchestration-graph.v1"
+        },
+        {
+          "name": "Deployment Profile",
+          "category": "core",
+          "isGateBlocking": true,
+          "templateSlug": "aat.deployment-profile.v1"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Runtime Integrity",
+      "code": "T7",
+      "color": { "bg": "#2D6A4F", "text": "#FFFFFF", "riskColor": "Green" },
+      "artifacts": [
+        {
+          "name": "Runtime Integrity Profile",
+          "category": "core",
+          "isGateBlocking": true,
+          "templateSlug": "aat.runtime-integrity-profile.v1"
+        }
+      ]
+    }
+  ]
+}

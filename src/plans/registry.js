@@ -6,6 +6,8 @@ import { PMI_WATERFALL_PLAN_ID, PMI_WATERFALL_PLAN_VERSION, buildNewWaterfallPro
 import { validateWaterfallProfile } from "./pmi-waterfall/validate.js";
 import { PMI_AGILE_PLAN_ID, PMI_AGILE_PLAN_VERSION, buildNewAgileProject } from "./pmi-agile/index.js";
 import { validateAgileProfile } from "./pmi-agile/validate.js";
+import { AAT_PLAN_ID, AAT_PLAN_VERSION, buildNewAatProject } from "./aat/index.js";
+import { validateAatProfile } from "./aat/validate.js";
 import { loadPlanDefinition, getRegisteredPlanIds } from "./loader.js";
 import { validatePlan } from "./schema.js";
 
@@ -33,6 +35,12 @@ export const PLAN_REGISTRY = Object.freeze({
     version: PMI_AGILE_PLAN_VERSION,
     buildNewProject: buildNewAgileProject,
     validateProfile: validateAgileProfile,
+  }),
+  [AAT_PLAN_ID]: Object.freeze({
+    id: AAT_PLAN_ID,
+    version: AAT_PLAN_VERSION,
+    buildNewProject: buildNewAatProject,
+    validateProfile: validateAatProfile,
   }),
 });
 

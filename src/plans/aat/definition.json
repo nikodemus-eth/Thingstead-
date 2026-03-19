@@ -1,0 +1,18 @@
+{
+  "id": "aat",
+  "version": "0.1.0",
+  "label": "Agent Automation Track",
+  "description": "7-phase sequential lifecycle for governing AI agents as bounded execution systems — from charter through runtime integrity. Covers intent definition, perception boundaries, interface contracts, capability mapping, adversarial validation, orchestration, and runtime drift detection.",
+  "phaseCount": 7,
+  "gateModel": "sequential",
+  "track": "AGENT_AUTOMATION",
+  "phases": [
+    { "id": 1, "phaseNumber": 1, "name": "Agent Charter", "code": "T1", "description": "Define agent intent, authority boundaries, prohibited behaviors, and the policy card governing tool and data access." },
+    { "id": 2, "phaseNumber": 2, "name": "Context Surface", "code": "T2", "description": "Define approved data sources, modalities, context window limits, redactions, and trust levels." },
+    { "id": 3, "phaseNumber": 3, "name": "Interface Contracts", "code": "T3", "description": "Define input/output schemas, validation enforcement, and contract versioning." },
+    { "id": 4, "phaseNumber": 4, "name": "Capability Mapping", "code": "T4", "description": "Map agent capabilities to inference routes, execution modes, and tool boundaries." },
+    { "id": 5, "phaseNumber": 5, "name": "Agent Validation", "code": "T5", "description": "Define test classes, acceptance criteria, and adversarial test packs for behavioral safety." },
+    { "id": 6, "phaseNumber": 6, "name": "Orchestration", "code": "T6", "description": "Define execution graphs, deployment profiles, failure behaviors, and activation gates." },
+    { "id": 7, "phaseNumber": 7, "name": "Runtime Integrity", "code": "T7", "description": "Define telemetry requirements, drift detection thresholds, and integrity enforcement actions." }
+  ]
+}
