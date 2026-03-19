@@ -1,0 +1,15 @@
+{
+  "id": "act",
+  "name": "Agent Control Track",
+  "version": "0.1.0",
+  "gateModel": "sequential",
+  "phases": [
+    { "id": 0, "name": "Intent Definition", "code": "T0" },
+    { "id": 1, "name": "Control Plane Design", "code": "T1" },
+    { "id": 2, "name": "Capability Mapping", "code": "T2" },
+    { "id": 3, "name": "Policy & Governance Binding", "code": "T3" },
+    { "id": 4, "name": "Execution Graph", "code": "T4" },
+    { "id": 5, "name": "Validation", "code": "T5" },
+    { "id": 6, "name": "Deployment", "code": "T6" }
+  ]
+}
