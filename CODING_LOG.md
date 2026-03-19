@@ -1,5 +1,42 @@
 # Coding Log — Thingstead+
 
+## 2026-03-19: Agent Control Track (ACT) Implementation
+
+### What was done
+Implemented ACT as a selectable plan in Thingstead — a 7-phase dual-layer cognition governance track derived from CPMAI via Precision Excision, adding local-first execution, deterministic SLM→LLM routing, and layer-separated gate enforcement.
+
+**New files (9):**
+- `src/plans/act/definition.json` — Plan definition (7 phases, 0-indexed T0–T6)
+- `src/data/act-template.json` — Template data: 10 core gate-blocking artifacts with fields and rationale_policy
+- `src/plans/act/index.js` — Builder using `buildProjectFromTemplate` with `AGENT_CONTROL` track
+- `src/kernel/actGateChecks.js` — CTL semantic validation: 7 phase checkers, BFS graph connectivity, cross-phase validation
+- `src/plans/act/ui-definitions.js` — UI field rendering metadata for all 10 templates
+- `src/plans/act/seeds/local-first-routing-agent.seed.js` — Seed project passing all gate checks
+- `src/kernel/actGateChecks.test.js` — 24 happy-path tests
+- `src/kernel/actGateChecks.redteam.test.js` — ~35 adversarial tests (layer bypass, graph integrity, threshold abuse, cross-phase contradictions)
+- `src/plans/act/act.test.js` — 7 builder + loader + seed tests
+
+**Modified files (6):**
+- `src/kernel/governanceTracks.js` — Added `AGENT_CONTROL` enum value
+- `src/kernel/trackPolicies.js` — Added ACT track policy config (sequential, strict, CCB)
+- `src/plans/loader.js` — Registered ACT definition
+- `src/kernel/gateEvaluator.js` — Added `plan.id === "act"` dispatch to `runActPhaseChecks`
+- `src/utils/rationaleGuidance.js` — Added 34 ACT section-specific guidance entries
+- `server/server.mjs` — Registered ACT in `SERVER_PLAN_TEMPLATES`
+
+### Key decisions
+- **0-indexed phases** (T0–T6) vs AAT's 1-indexed (T1–T7) — matches the Tx naming convention
+- **Plan-ID-based dispatch** in gateEvaluator (`project.plan?.id === "act"`) rather than track constant — more flexible for future tracks
+- **BFS graph connectivity** in T4 gate check — unreachable nodes are dead agent logic, caught at gate time
+- **Layer enforcement** — decision nodes must be `layer: "control"`, preventing capability-plane routing decisions
+- **Cross-phase validation density** — 5 of 7 phases read other phases (T1→T0, T2→T3, T3→T0, T5→T3, T6→T0+T3)
+
+### Test results
+- 868 tests pass (57 files), 0 failures
+- Production build succeeds
+
+---
+
 ## 2026-03-19: Code Review Fixes (13 findings, 10 fixed)
 
 ### What was done

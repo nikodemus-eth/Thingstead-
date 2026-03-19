@@ -153,6 +153,31 @@
 - Red team tests verify **rejection** behavior (fail-closed, hash mismatches, constraint violations) rather than acceptance
 - Discovered bugs should be documented with `KNOWN BUG:` prefix in test names and assertions that verify the *current* (buggy) behavior — this creates regression tests that will break when the bug is fixed, prompting the fix to update the test
 
+## Agent Control Track (ACT) Integration
+
+### BFS Graph Connectivity as a Gate Check
+- Execution graphs can have unreachable nodes that represent dead agent logic — orphan nodes that no edge path reaches from the entry point
+- BFS from `entry_point` across the adjacency list catches this at gate time, not at runtime
+- The BFS is lightweight (O(V+E)) and runs only at gate evaluation, not on every render
+- Pattern: build `Map<nodeId, neighbor[]>` from edges, BFS from entry, compare visited set against all nodeIds
+
+### Layer Enforcement in Execution Graphs
+- ACT's dual-layer architecture requires that decision nodes (routing choices) live on the control plane (SLM)
+- This is enforced as a gate check: `node_type === "decision" && layer !== "control"` → error
+- Execution nodes can be on either layer — the layer assignment is about which model class processes the work
+- This is a pattern that AAT doesn't have because AAT treats agents as monolithic
+
+### Cross-Phase Validation Density
+- ACT has 5 of 7 phases reading other phases (T1→T0, T2→T3, T3→T0, T5→T3, T6→T0+T3) — much denser than AAT
+- The `(phase, project)` signature on all checkers makes this possible without special wiring
+- Key risk: cross-phase checks can create confusing error messages when the source phase data is wrong but the error appears on the consuming phase
+- Mitigation: error messages should always name both the checking phase and the source phase
+
+### 0-Indexed vs 1-Indexed Phase IDs
+- AAT uses 1-indexed phases (T1–T7), ACT uses 0-indexed (T0–T6) — both are valid
+- The PHASE_CHECKERS map is keyed by phase.id, so the indexing is internal and doesn't affect consumers
+- The Tx naming convention naturally starts at T0 for ACT's Intent Definition phase
+
 ## Agent Automation Track (AAT) Integration
 
 ### Plan Integration Pattern: buildProjectFromTemplate
