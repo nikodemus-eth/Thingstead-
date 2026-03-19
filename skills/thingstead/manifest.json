@@ -1,8 +1,8 @@
 {
   "skill": "thingstead",
   "version": "1.0.0",
-  "description": "OpenClaw skill for governing AI projects with Thingstead — CPMAI governance engine.",
-  "integration": "openclaw-thingstead-v1.0",
+  "description": "AIAgentPlatform skill for governing AI projects with Thingstead — CPMAI governance engine.",
+  "integration": "ai-agent-platform-thingstead-v1.0",
   "capabilities": [
     "project.create",
     "project.read",
@@ -12,25 +12,25 @@
     "gate.query"
   ],
   "endpoints": {
-    "health":        "GET  /api/openclaw/health",
-    "listProjects":  "GET  /api/openclaw/projects",
-    "getProject":    "GET  /api/openclaw/projects/:id",
-    "createProject": "POST /api/openclaw/projects",
-    "proposal":      "POST /api/openclaw/proposals",
-    "heartbeat":     "POST /api/openclaw/heartbeat",
-    "gate":          "GET  /api/openclaw/gate/:projectId/:phaseNumber"
+    "health":        "GET  /api/ai-agent-platform/health",
+    "listProjects":  "GET  /api/ai-agent-platform/projects",
+    "getProject":    "GET  /api/ai-agent-platform/projects/:id",
+    "createProject": "POST /api/ai-agent-platform/projects",
+    "proposal":      "POST /api/ai-agent-platform/proposals",
+    "heartbeat":     "POST /api/ai-agent-platform/heartbeat",
+    "gate":          "GET  /api/ai-agent-platform/gate/:projectId/:phaseNumber"
   },
   "dlc": {
     "signingAlgorithm": "ECDSA_P256_SHA256",
     "canonicalEncoding": "stable-json-v1",
     "signerScript":   "tools/sign-dlc.mjs",
-    "verifierScript": "openclaws/dlc-verifier.mjs"
+    "verifierScript": "ai-agent-platform/dlc-verifier.mjs"
   },
   "constraints": {
     "advisoryOnly": true,
     "neverMutatePhases": true,
     "neverMutateArtifacts": true,
-    "openclawNamespaceOnly": true,
+    "aiAgentPlatformNamespaceOnly": true,
     "deterministicCoreUntouched": true
   }
 }

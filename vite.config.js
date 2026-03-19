@@ -36,11 +36,11 @@ export default defineConfig({
       },
     },
   },
-  server: process.env.OPENCLAW_API_PROXY
+  server: process.env.AI_AGENT_PLATFORM_API_PROXY
     ? {
         proxy: {
           "/api": {
-            target: process.env.OPENCLAW_API_PROXY,
+            target: process.env.AI_AGENT_PLATFORM_API_PROXY,
             changeOrigin: true,
           },
         },

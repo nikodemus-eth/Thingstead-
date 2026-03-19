@@ -1,25 +1,25 @@
 import { buildWriteIntentHeaders } from "./writeIntent.js";
 
 /**
- * OpenClaw × Thingstead bridge utilities.
- * Thin fetch wrappers for the /api/openclaw/* routes.
+ * AIAgentPlatform × Thingstead bridge utilities.
+ * Thin fetch wrappers for the /api/ai-agent-platform/* routes.
  * All functions are silent-fail — return null or { ok: false } on error.
- * Never throw; callers can always fall back to project.openclaw from the prop.
+ * Never throw; callers can always fall back to project.aiAgentPlatform from the prop.
  */
 
-const API = "/api/openclaw";
+const API = "/api/ai-agent-platform";
 
 /**
- * Fetch the openclaw metadata block for a project.
+ * Fetch the aiAgentPlatform metadata block for a project.
  * @param {string} projectId
  * @returns {Promise<{linkedAgentIds: string[], lastAgentHeartbeat: string|null, advisoryDrafts: object}|null>}
  */
-export async function fetchOpenClawAgents(projectId) {
+export async function fetchAIAgentPlatformAgents(projectId) {
   try {
     const res = await fetch(`${API}/projects/${encodeURIComponent(projectId)}`);
     if (!res.ok) return null;
     const data = await res.json();
-    return data?.project?.openclaw ?? null;
+    return data?.project?.aiAgentPlatform ?? null;
   } catch {
     return null;
   }

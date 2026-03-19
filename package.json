@@ -16,12 +16,12 @@
     "test": "vitest",
     "test:watch": "vitest --watch",
     "test:e2e": "playwright test",
-    "backlog:add": "node ../scripts/openclaw/backlog-add.mjs",
-    "backlog:claim": "node ../scripts/openclaw/backlog-claim.mjs",
-    "backlog:done": "node ../scripts/openclaw/backlog-done.mjs",
-    "backlog:promote": "node ../scripts/openclaw/backlog-promote.mjs",
-    "backlog:set-state": "node ../scripts/openclaw/backlog-set-state.mjs",
-    "backlog:reopen": "node ../scripts/openclaw/backlog-reopen.mjs"
+    "backlog:add": "node ../scripts/ai-agent-platform/backlog-add.mjs",
+    "backlog:claim": "node ../scripts/ai-agent-platform/backlog-claim.mjs",
+    "backlog:done": "node ../scripts/ai-agent-platform/backlog-done.mjs",
+    "backlog:promote": "node ../scripts/ai-agent-platform/backlog-promote.mjs",
+    "backlog:set-state": "node ../scripts/ai-agent-platform/backlog-set-state.mjs",
+    "backlog:reopen": "node ../scripts/ai-agent-platform/backlog-reopen.mjs"
   },
   "dependencies": {
     "@sqlite.org/sqlite-wasm": "^3.51.2-build8",

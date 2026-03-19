@@ -34,7 +34,7 @@ export const PipelineResult = Object.freeze({
 // ---------------------------------------------------------------------------
 
 const ACTION_TO_LEDGER_EVENT = {
-  SUBMIT_ADVISORY: null, // Advisory drafts don't get ledger entries (they're in the openclaw namespace).
+  SUBMIT_ADVISORY: null, // Advisory drafts don't get ledger entries (they're in the aiAgentPlatform namespace).
   HEARTBEAT: null,       // Heartbeats are operational, not governance events.
 };
 

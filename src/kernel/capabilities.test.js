@@ -158,8 +158,8 @@ describe("resolveActorType", () => {
     expect(resolveActorType("agent:openai-o1")).toBe(ActorType.AGENT);
   });
 
-  it("resolves openclaw: prefix as agent", () => {
-    expect(resolveActorType("openclaw:drafter")).toBe(ActorType.AGENT);
+  it("resolves ai-agent-platform: prefix as agent", () => {
+    expect(resolveActorType("ai-agent-platform:drafter")).toBe(ActorType.AGENT);
   });
 
   it("resolves human: prefix as human", () => {

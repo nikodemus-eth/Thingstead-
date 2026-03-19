@@ -60,7 +60,7 @@ CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 │  policy (embedded GovernancePolicy)                                 │
 │  integrity { algorithm, hash, computed_at }                         │
 │  signature { algorithm, public_key_jwk, signature_b64url }          │
-│  openclaw { linkedAgentIds[], advisoryDrafts{} }                    │
+│  aiAgentPlatform { linkedAgentIds[], advisoryDrafts{} }              │
 │  meta { schema_version, rule_engine_version, normalized_at }        │
 └───────┬─────────────────────┬─────────────────────┬─────────────────┘
         │                     │                     │
@@ -161,7 +161,7 @@ The root entity. Stored as a single JSON blob at `cpmai-project-{id}`.
 | `ledger` | LedgerEntry[] | ✓ | Append-only hash chain |
 | `audit_log` | AuditEvent[] | ✓ | User-facing event log |
 | `policy` | GovernancePolicy | ✓ | Embedded governance constraints |
-| `openclaw` | OpenClawState | | Agent integration state |
+| `aiAgentPlatform` | AIAgentPlatformState | | Agent integration state |
 | `integrity` | IntegrityRecord | | SHA-256 hash of canonical project |
 | `signature` | SignatureRecord | | ECDSA P-256 signature |
 | `meta` | SchemaMeta | ✓ | Schema version, normalization info |

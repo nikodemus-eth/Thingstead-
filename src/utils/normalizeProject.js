@@ -239,13 +239,13 @@ export function normalizeProject(project) {
       ? project.policy
       : { ...DEFAULT_POLICY },
     phases: normalizedPhases,
-    // OpenClaw integration namespace — advisory only, never touches phases/artifacts.
+    // AIAgentPlatform integration namespace — advisory only, never touches phases/artifacts.
     // Defaults first; existing data spreads on top so re-normalization never resets agent registrations.
-    openclaw: {
+    aiAgentPlatform: {
       linkedAgentIds: [],
       lastAgentHeartbeat: null,
       advisoryDrafts: {},
-      ...(project.openclaw && typeof project.openclaw === "object" ? project.openclaw : {}),
+      ...(project.aiAgentPlatform && typeof project.aiAgentPlatform === "object" ? project.aiAgentPlatform : {}),
     },
   };
 }

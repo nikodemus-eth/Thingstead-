@@ -38,7 +38,7 @@ function resolveDir(maybePath, fallback) {
 }
 
 const DIST_DIR = resolveDir(args.distDir || process.env.DIST_DIR, path.join(ROOT, "dist"));
-const DATA_DIR = resolveDir(args.dataDir || process.env.DATA_DIR, path.join(ROOT, ".openclaw-data"));
+const DATA_DIR = resolveDir(args.dataDir || process.env.DATA_DIR, path.join(ROOT, ".ai-agent-platform-data"));
 const PROJECTS_DIR = path.join(DATA_DIR, "projects");
 const WRITE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 const WRITE_INTENT_HEADER = "x-thingstead-write-intent";
@@ -370,7 +370,7 @@ function buildProjectFromServerTemplate({
         };
       }),
     })),
-    openclaw: {
+    aiAgentPlatform: {
       linkedAgentIds,
       lastAgentHeartbeat: null,
       advisoryDrafts: {},
@@ -383,9 +383,9 @@ async function listProjectsIndex() {
   return rebuildIndex(PROJECTS_DIR);
 }
 
-function buildOpenClawMeta(project) {
-  const oc = project?.openclaw && typeof project.openclaw === "object" && !Array.isArray(project.openclaw)
-    ? project.openclaw
+function buildAIAgentPlatformMeta(project) {
+  const oc = project?.aiAgentPlatform && typeof project.aiAgentPlatform === "object" && !Array.isArray(project.aiAgentPlatform)
+    ? project.aiAgentPlatform
     : {};
   return {
     linkedAgentIds: Array.isArray(oc.linkedAgentIds) ? oc.linkedAgentIds : [],
@@ -396,21 +396,21 @@ function buildOpenClawMeta(project) {
   };
 }
 
-async function handleOpenClawApi(req, res, url) {
+async function handleAIAgentPlatformApi(req, res, url) {
   const now = new Date().toISOString();
 
-  // GET /api/openclaw/health
-  if (req.method === "GET" && url.pathname === "/api/openclaw/health") {
+  // GET /api/ai-agent-platform/health
+  if (req.method === "GET" && url.pathname === "/api/ai-agent-platform/health") {
     return send(
       res,
       200,
       { "Content-Type": "application/json; charset=utf-8", "X-Thingstead-Deterministic": "true" },
-      JSON.stringify({ ok: true, integration: "openclaw-thingstead-v1.0" })
+      JSON.stringify({ ok: true, integration: "ai-agent-platform-thingstead-v1.0" })
     );
   }
 
-  // GET /api/openclaw/projects
-  if (req.method === "GET" && url.pathname === "/api/openclaw/projects") {
+  // GET /api/ai-agent-platform/projects
+  if (req.method === "GET" && url.pathname === "/api/ai-agent-platform/projects") {
     await ensureDirs();
     const files = await fsp.readdir(PROJECTS_DIR).catch(() => []);
     const projects = {};
@@ -422,7 +422,7 @@ async function handleOpenClawApi(req, res, url) {
         const project = JSON.parse(raw);
         const name = typeof project?.name === "string" ? project.name : id;
         const lastModified = typeof project?.lastModified === "string" ? project.lastModified : null;
-        projects[id] = { id, name, lastModified, openclaw: buildOpenClawMeta(project) };
+        projects[id] = { id, name, lastModified, aiAgentPlatform: buildAIAgentPlatformMeta(project) };
       } catch {
         // ignore corrupt files
       }
@@ -430,8 +430,8 @@ async function handleOpenClawApi(req, res, url) {
     return sendJson(res, 200, { projects });
   }
 
-  // POST /api/openclaw/projects
-  if (req.method === "POST" && url.pathname === "/api/openclaw/projects") {
+  // POST /api/ai-agent-platform/projects
+  if (req.method === "POST" && url.pathname === "/api/ai-agent-platform/projects") {
     let body;
     try {
       body = await readJsonBody(req);
@@ -453,22 +453,22 @@ async function handleOpenClawApi(req, res, url) {
     return sendJson(res, 201, { ok: true, project });
   }
 
-  // GET /api/openclaw/projects/:id
-  const projectGetMatch = url.pathname.match(/^\/api\/openclaw\/projects\/([^/]+)$/);
+  // GET /api/ai-agent-platform/projects/:id
+  const projectGetMatch = url.pathname.match(/^\/api\/ai-agent-platform\/projects\/([^/]+)$/);
   if (req.method === "GET" && projectGetMatch) {
     const id = safeProjectId(projectGetMatch[1]);
     if (!id) return sendJson(res, 400, { error: "INVALID_ID" });
     try {
       const raw = await fsp.readFile(projectPath(id), "utf8");
       const project = JSON.parse(raw);
-      return sendJson(res, 200, { project: { ...project, openclaw: buildOpenClawMeta(project) } });
+      return sendJson(res, 200, { project: { ...project, aiAgentPlatform: buildAIAgentPlatformMeta(project) } });
     } catch {
       return sendJson(res, 404, { error: "NOT_FOUND" });
     }
   }
 
-  // POST /api/openclaw/proposals
-  if (req.method === "POST" && url.pathname === "/api/openclaw/proposals") {
+  // POST /api/ai-agent-platform/proposals
+  if (req.method === "POST" && url.pathname === "/api/ai-agent-platform/proposals") {
     let body;
     try {
       body = await readJsonBody(req);
@@ -490,19 +490,19 @@ async function handleOpenClawApi(req, res, url) {
     } catch {
       return sendJson(res, 404, { error: "NOT_FOUND" });
     }
-    const oc = buildOpenClawMeta(project);
+    const oc = buildAIAgentPlatformMeta(project);
     oc.advisoryDrafts[draftId] = {
       content: String(body.content).trim(),
       createdAt: now,
     };
-    // CRITICAL: only write openclaw namespace — never touch project.phases or artifacts
-    const updated = { ...project, openclaw: oc };
+    // CRITICAL: only write aiAgentPlatform namespace — never touch project.phases or artifacts
+    const updated = { ...project, aiAgentPlatform: oc };
     await atomicWriteJson(projectPath(projectId), updated);
     return sendJson(res, 200, { ok: true, draftId });
   }
 
-  // POST /api/openclaw/heartbeat
-  if (req.method === "POST" && url.pathname === "/api/openclaw/heartbeat") {
+  // POST /api/ai-agent-platform/heartbeat
+  if (req.method === "POST" && url.pathname === "/api/ai-agent-platform/heartbeat") {
     let body;
     try {
       body = await readJsonBody(req);
@@ -521,18 +521,18 @@ async function handleOpenClawApi(req, res, url) {
     } catch {
       return sendJson(res, 404, { error: "NOT_FOUND" });
     }
-    const oc = buildOpenClawMeta(project);
+    const oc = buildAIAgentPlatformMeta(project);
     if (!oc.linkedAgentIds.includes(agentId)) {
       oc.linkedAgentIds = [...oc.linkedAgentIds, agentId];
     }
     oc.lastAgentHeartbeat = now;
-    const updated = { ...project, openclaw: oc };
+    const updated = { ...project, aiAgentPlatform: oc };
     await atomicWriteJson(projectPath(projectId), updated);
     return sendJson(res, 200, { ok: true, agentId, linkedAgentIds: oc.linkedAgentIds, lastAgentHeartbeat: oc.lastAgentHeartbeat });
   }
 
-  // GET /api/openclaw/gate/:projectId/:phaseNumber
-  const gateMatch = url.pathname.match(/^\/api\/openclaw\/gate\/([^/]+)\/(\d+)$/);
+  // GET /api/ai-agent-platform/gate/:projectId/:phaseNumber
+  const gateMatch = url.pathname.match(/^\/api\/ai-agent-platform\/gate\/([^/]+)\/(\d+)$/);
   if (req.method === "GET" && gateMatch) {
     const projectId = safeProjectId(gateMatch[1]);
     const phaseNumber = parseInt(gateMatch[2], 10);
@@ -656,8 +656,8 @@ async function handleApi(req, res, url) {
     return sendJson(res, 200, rebuilt);
   }
 
-  if (url.pathname.startsWith("/api/openclaw/")) {
-    return await handleOpenClawApi(req, res, url);
+  if (url.pathname.startsWith("/api/ai-agent-platform/")) {
+    return await handleAIAgentPlatformApi(req, res, url);
   }
 
   return sendJson(res, 404, { error: "NOT_FOUND" });

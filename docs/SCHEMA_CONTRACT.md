@@ -67,7 +67,7 @@ The intent is to keep imports deterministic and auditable.
 | `template_set_profile` | `string` | Yes | `"standard"` | `"minimum-compliance"` (solo) or `"standard"` (team) |
 | `meta` | `object` | Yes | — | See Meta sub-object below |
 | `audit_log` | `AuditEvent[]` | Yes | `[]` | See Audit Event below |
-| `openclaw` | `object` | Yes | — | See OpenClaw sub-object below |
+| `aiAgentPlatform` | `object` | Yes | — | See AIAgentPlatform sub-object below |
 | `phases` | `Phase[]` | Yes | — | At least one phase required for CPMAI |
 
 #### Meta Sub-object
@@ -79,7 +79,7 @@ The intent is to keep imports deterministic and auditable.
 | `normalized_at` | ISO8601 | Yes | Timestamp of last normalization |
 | `migrated_from` | `string` | No | Present only if project was migrated (e.g. `"0"`) |
 
-#### OpenClaw Sub-object
+#### AIAgentPlatform Sub-object
 
 | Field | Type | Required | Notes |
 |-------|------|----------|-------|
@@ -224,7 +224,7 @@ The export bundle wraps a normalized project for portable sharing between device
     "normalized_at": "2026-01-01T00:00:00.000Z"
   },
   "audit_log": [],
-  "openclaw": {
+  "aiAgentPlatform": {
     "linkedAgentIds": [],
     "lastAgentHeartbeat": null,
     "advisoryDrafts": {}

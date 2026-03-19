@@ -40,7 +40,7 @@ async function waitForOk(url, timeoutMs = 30_000) {
   throw new Error(`Server not ready: ${url}`);
 }
 
-describe.sequential("OpenClaw API", () => {
+describe.sequential("AIAgentPlatform API", () => {
   /** @type {import("node:child_process").ChildProcess | null} */
   let child = null;
   let baseUrl = "";
@@ -84,22 +84,22 @@ describe.sequential("OpenClaw API", () => {
 
   // ── Health ──────────────────────────────────────────────────────────────
 
-  it("GET /api/openclaw/health returns integration payload", async () => {
-    const res = await fetch(`${baseUrl}/api/openclaw/health`);
+  it("GET /api/ai-agent-platform/health returns integration payload", async () => {
+    const res = await fetch(`${baseUrl}/api/ai-agent-platform/health`);
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body).toEqual({ ok: true, integration: "openclaw-thingstead-v1.0" });
+    expect(body).toEqual({ ok: true, integration: "ai-agent-platform-thingstead-v1.0" });
   });
 
-  it("GET /api/openclaw/health sets X-Thingstead-Deterministic header", async () => {
-    const res = await fetch(`${baseUrl}/api/openclaw/health`);
+  it("GET /api/ai-agent-platform/health sets X-Thingstead-Deterministic header", async () => {
+    const res = await fetch(`${baseUrl}/api/ai-agent-platform/health`);
     expect(res.headers.get("x-thingstead-deterministic")).toBe("true");
   });
 
   // ── Project listing ──────────────────────────────────────────────────────
 
-  it("GET /api/openclaw/projects returns empty projects initially", async () => {
-    const res = await fetch(`${baseUrl}/api/openclaw/projects`);
+  it("GET /api/ai-agent-platform/projects returns empty projects initially", async () => {
+    const res = await fetch(`${baseUrl}/api/ai-agent-platform/projects`);
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body).toHaveProperty("projects");
@@ -109,8 +109,8 @@ describe.sequential("OpenClaw API", () => {
 
   // ── Project creation ─────────────────────────────────────────────────────
 
-  it("POST /api/openclaw/projects creates a project and returns 201", async () => {
-    const res = await fetch(`${baseUrl}/api/openclaw/projects`, {
+  it("POST /api/ai-agent-platform/projects creates a project and returns 201", async () => {
+    const res = await fetch(`${baseUrl}/api/ai-agent-platform/projects`, {
       method: "POST",
       headers: JSON_WRITE_HEADERS,
       body: JSON.stringify({ name: "Test Fleet", planId: "cpmai" }),
@@ -121,13 +121,13 @@ describe.sequential("OpenClaw API", () => {
     expect(typeof body.project.id).toBe("string");
     expect(body.project.name).toBe("Test Fleet");
     expect(body.project.plan_id).toBe("cpmai");
-    expect(body.project.openclaw.linkedAgentIds).toEqual([]);
-    expect(body.project.openclaw.advisoryDrafts).toEqual({});
+    expect(body.project.aiAgentPlatform.linkedAgentIds).toEqual([]);
+    expect(body.project.aiAgentPlatform.advisoryDrafts).toEqual({});
     expect(body.project.phases.length).toBeGreaterThan(0);
   });
 
-  it("POST /api/openclaw/projects returns 400 when name is missing", async () => {
-    const res = await fetch(`${baseUrl}/api/openclaw/projects`, {
+  it("POST /api/ai-agent-platform/projects returns 400 when name is missing", async () => {
+    const res = await fetch(`${baseUrl}/api/ai-agent-platform/projects`, {
       method: "POST",
       headers: JSON_WRITE_HEADERS,
       body: JSON.stringify({ planId: "cpmai" }),
@@ -137,8 +137,8 @@ describe.sequential("OpenClaw API", () => {
     expect(body.error).toBe("INVALID_BODY");
   });
 
-  it("POST /api/openclaw/projects returns 400 when planId is missing", async () => {
-    const res = await fetch(`${baseUrl}/api/openclaw/projects`, {
+  it("POST /api/ai-agent-platform/projects returns 400 when planId is missing", async () => {
+    const res = await fetch(`${baseUrl}/api/ai-agent-platform/projects`, {
       method: "POST",
       headers: JSON_WRITE_HEADERS,
       body: JSON.stringify({ name: "No Plan" }),
@@ -148,51 +148,51 @@ describe.sequential("OpenClaw API", () => {
 
   // ── Project retrieval ─────────────────────────────────────────────────────
 
-  it("GET /api/openclaw/projects/:id returns created project with openclaw block", async () => {
+  it("GET /api/ai-agent-platform/projects/:id returns created project with aiAgentPlatform block", async () => {
     // Create a project first
-    const createRes = await fetch(`${baseUrl}/api/openclaw/projects`, {
+    const createRes = await fetch(`${baseUrl}/api/ai-agent-platform/projects`, {
       method: "POST",
       headers: JSON_WRITE_HEADERS,
       body: JSON.stringify({ name: "Retrieve Me", planId: "cpmai", linkedAgentIds: ["seed-agent"] }),
     });
     const { project } = await createRes.json();
 
-    const res = await fetch(`${baseUrl}/api/openclaw/projects/${project.id}`);
+    const res = await fetch(`${baseUrl}/api/ai-agent-platform/projects/${project.id}`);
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.project.id).toBe(project.id);
     expect(body.project.name).toBe("Retrieve Me");
-    expect(body.project.openclaw.linkedAgentIds).toEqual(["seed-agent"]);
+    expect(body.project.aiAgentPlatform.linkedAgentIds).toEqual(["seed-agent"]);
   });
 
-  it("GET /api/openclaw/projects/:id returns 404 for unknown project", async () => {
-    const res = await fetch(`${baseUrl}/api/openclaw/projects/nonexistent-project-xyz`);
+  it("GET /api/ai-agent-platform/projects/:id returns 404 for unknown project", async () => {
+    const res = await fetch(`${baseUrl}/api/ai-agent-platform/projects/nonexistent-project-xyz`);
     expect(res.status).toBe(404);
   });
 
-  it("GET /api/openclaw/projects lists created projects with openclaw metadata", async () => {
-    const res = await fetch(`${baseUrl}/api/openclaw/projects`);
+  it("GET /api/ai-agent-platform/projects lists created projects with aiAgentPlatform metadata", async () => {
+    const res = await fetch(`${baseUrl}/api/ai-agent-platform/projects`);
     expect(res.status).toBe(200);
     const body = await res.json();
     const values = Object.values(body.projects);
     expect(values.length).toBeGreaterThan(0);
     for (const p of values) {
-      expect(p).toHaveProperty("openclaw");
-      expect(Array.isArray(p.openclaw.linkedAgentIds)).toBe(true);
+      expect(p).toHaveProperty("aiAgentPlatform");
+      expect(Array.isArray(p.aiAgentPlatform.linkedAgentIds)).toBe(true);
     }
   });
 
   // ── Heartbeat ─────────────────────────────────────────────────────────────
 
-  it("POST /api/openclaw/heartbeat registers agentId and sets timestamp", async () => {
-    const createRes = await fetch(`${baseUrl}/api/openclaw/projects`, {
+  it("POST /api/ai-agent-platform/heartbeat registers agentId and sets timestamp", async () => {
+    const createRes = await fetch(`${baseUrl}/api/ai-agent-platform/projects`, {
       method: "POST",
       headers: JSON_WRITE_HEADERS,
       body: JSON.stringify({ name: "Heartbeat Project", planId: "cpmai" }),
     });
     const { project } = await createRes.json();
 
-    const hbRes = await fetch(`${baseUrl}/api/openclaw/heartbeat`, {
+    const hbRes = await fetch(`${baseUrl}/api/ai-agent-platform/heartbeat`, {
       method: "POST",
       headers: JSON_WRITE_HEADERS,
       body: JSON.stringify({ projectId: project.id, agentId: "agent-007" }),
@@ -205,14 +205,14 @@ describe.sequential("OpenClaw API", () => {
     expect(typeof hbBody.lastAgentHeartbeat).toBe("string");
 
     // Verify persisted
-    const getRes = await fetch(`${baseUrl}/api/openclaw/projects/${project.id}`);
+    const getRes = await fetch(`${baseUrl}/api/ai-agent-platform/projects/${project.id}`);
     const getBody = await getRes.json();
-    expect(getBody.project.openclaw.linkedAgentIds).toContain("agent-007");
-    expect(typeof getBody.project.openclaw.lastAgentHeartbeat).toBe("string");
+    expect(getBody.project.aiAgentPlatform.linkedAgentIds).toContain("agent-007");
+    expect(typeof getBody.project.aiAgentPlatform.lastAgentHeartbeat).toBe("string");
   });
 
-  it("POST /api/openclaw/heartbeat is idempotent (same agentId twice not duplicated)", async () => {
-    const createRes = await fetch(`${baseUrl}/api/openclaw/projects`, {
+  it("POST /api/ai-agent-platform/heartbeat is idempotent (same agentId twice not duplicated)", async () => {
+    const createRes = await fetch(`${baseUrl}/api/ai-agent-platform/projects`, {
       method: "POST",
       headers: JSON_WRITE_HEADERS,
       body: JSON.stringify({ name: "Idempotent Project", planId: "cpmai" }),
@@ -220,21 +220,21 @@ describe.sequential("OpenClaw API", () => {
     const { project } = await createRes.json();
 
     for (let i = 0; i < 2; i++) {
-      await fetch(`${baseUrl}/api/openclaw/heartbeat`, {
+      await fetch(`${baseUrl}/api/ai-agent-platform/heartbeat`, {
         method: "POST",
         headers: JSON_WRITE_HEADERS,
         body: JSON.stringify({ projectId: project.id, agentId: "agent-idempotent" }),
       });
     }
 
-    const getRes = await fetch(`${baseUrl}/api/openclaw/projects/${project.id}`);
+    const getRes = await fetch(`${baseUrl}/api/ai-agent-platform/projects/${project.id}`);
     const getBody = await getRes.json();
-    const ids = getBody.project.openclaw.linkedAgentIds;
+    const ids = getBody.project.aiAgentPlatform.linkedAgentIds;
     expect(ids.filter((id) => id === "agent-idempotent")).toHaveLength(1);
   });
 
-  it("POST /api/openclaw/heartbeat returns 404 for unknown project", async () => {
-    const res = await fetch(`${baseUrl}/api/openclaw/heartbeat`, {
+  it("POST /api/ai-agent-platform/heartbeat returns 404 for unknown project", async () => {
+    const res = await fetch(`${baseUrl}/api/ai-agent-platform/heartbeat`, {
       method: "POST",
       headers: JSON_WRITE_HEADERS,
       body: JSON.stringify({ projectId: "nonexistent-xyz", agentId: "agent-x" }),
@@ -244,15 +244,15 @@ describe.sequential("OpenClaw API", () => {
 
   // ── Proposals ────────────────────────────────────────────────────────────
 
-  it("POST /api/openclaw/proposals stores draft in advisoryDrafts only (never touches phases)", async () => {
-    const createRes = await fetch(`${baseUrl}/api/openclaw/projects`, {
+  it("POST /api/ai-agent-platform/proposals stores draft in advisoryDrafts only (never touches phases)", async () => {
+    const createRes = await fetch(`${baseUrl}/api/ai-agent-platform/projects`, {
       method: "POST",
       headers: JSON_WRITE_HEADERS,
       body: JSON.stringify({ name: "Proposal Project", planId: "cpmai" }),
     });
     const { project } = await createRes.json();
 
-    const propRes = await fetch(`${baseUrl}/api/openclaw/proposals`, {
+    const propRes = await fetch(`${baseUrl}/api/ai-agent-platform/proposals`, {
       method: "POST",
       headers: JSON_WRITE_HEADERS,
       body: JSON.stringify({ projectId: project.id, draftId: "draft-1", content: "Agent draft content" }),
@@ -263,15 +263,15 @@ describe.sequential("OpenClaw API", () => {
     expect(propBody.draftId).toBe("draft-1");
 
     // Verify: draft stored, phases untouched
-    const getRes = await fetch(`${baseUrl}/api/openclaw/projects/${project.id}`);
+    const getRes = await fetch(`${baseUrl}/api/ai-agent-platform/projects/${project.id}`);
     const getBody = await getRes.json();
-    expect(getBody.project.openclaw.advisoryDrafts["draft-1"].content).toBe("Agent draft content");
-    expect(typeof getBody.project.openclaw.advisoryDrafts["draft-1"].createdAt).toBe("string");
+    expect(getBody.project.aiAgentPlatform.advisoryDrafts["draft-1"].content).toBe("Agent draft content");
+    expect(typeof getBody.project.aiAgentPlatform.advisoryDrafts["draft-1"].createdAt).toBe("string");
     expect(getBody.project.phases.length).toBeGreaterThan(0);
   });
 
-  it("POST /api/openclaw/proposals returns 404 for unknown project", async () => {
-    const res = await fetch(`${baseUrl}/api/openclaw/proposals`, {
+  it("POST /api/ai-agent-platform/proposals returns 404 for unknown project", async () => {
+    const res = await fetch(`${baseUrl}/api/ai-agent-platform/proposals`, {
       method: "POST",
       headers: JSON_WRITE_HEADERS,
       body: JSON.stringify({ projectId: "nonexistent-xyz", draftId: "d1", content: "hello" }),
@@ -281,15 +281,15 @@ describe.sequential("OpenClaw API", () => {
 
   // ── Gate ─────────────────────────────────────────────────────────────────
 
-  it("GET /api/openclaw/gate/:id/:phase returns real advisory analysis", async () => {
-    const createRes = await fetch(`${baseUrl}/api/openclaw/projects`, {
+  it("GET /api/ai-agent-platform/gate/:id/:phase returns real advisory analysis", async () => {
+    const createRes = await fetch(`${baseUrl}/api/ai-agent-platform/projects`, {
       method: "POST",
       headers: JSON_WRITE_HEADERS,
       body: JSON.stringify({ name: "Gate Project", planId: "cpmai" }),
     });
     const { project } = await createRes.json();
 
-    const res = await fetch(`${baseUrl}/api/openclaw/gate/${project.id}/1`);
+    const res = await fetch(`${baseUrl}/api/ai-agent-platform/gate/${project.id}/1`);
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.ready).toBe(false);
@@ -298,28 +298,28 @@ describe.sequential("OpenClaw API", () => {
     expect(body.phaseNumber).toBe(1);
   });
 
-  it("GET /api/openclaw/gate/:id/:phase reports missing phases without pretending readiness", async () => {
-    const createRes = await fetch(`${baseUrl}/api/openclaw/projects`, {
+  it("GET /api/ai-agent-platform/gate/:id/:phase reports missing phases without pretending readiness", async () => {
+    const createRes = await fetch(`${baseUrl}/api/ai-agent-platform/projects`, {
       method: "POST",
       headers: JSON_WRITE_HEADERS,
       body: JSON.stringify({ name: "Missing Phase Project", planId: "cpmai" }),
     });
     const { project } = await createRes.json();
 
-    const res = await fetch(`${baseUrl}/api/openclaw/gate/${project.id}/99`);
+    const res = await fetch(`${baseUrl}/api/ai-agent-platform/gate/${project.id}/99`);
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.ready).toBe(false);
     expect(body.reason).toBe("PHASE_NOT_FOUND");
   });
 
-  it("GET /api/openclaw/gate/:id/:phase returns 404 for unknown project", async () => {
-    const res = await fetch(`${baseUrl}/api/openclaw/gate/nonexistent-xyz/1`);
+  it("GET /api/ai-agent-platform/gate/:id/:phase returns 404 for unknown project", async () => {
+    const res = await fetch(`${baseUrl}/api/ai-agent-platform/gate/nonexistent-xyz/1`);
     expect(res.status).toBe(404);
   });
 
-  it("rejects OpenClaw writes without trusted write-intent header", async () => {
-    const res = await fetch(`${baseUrl}/api/openclaw/projects`, {
+  it("rejects AIAgentPlatform writes without trusted write-intent header", async () => {
+    const res = await fetch(`${baseUrl}/api/ai-agent-platform/projects`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: "Blocked Fleet", planId: "cpmai" }),

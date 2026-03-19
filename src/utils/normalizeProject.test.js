@@ -66,11 +66,11 @@ describe("normalizeProject template_set_profile normalization", () => {
   });
 });
 
-describe("normalizeProject – openclaw block", () => {
-  it("adds openclaw scaffold when project has no openclaw key", () => {
+describe("normalizeProject – aiAgentPlatform block", () => {
+  it("adds aiAgentPlatform scaffold when project has no aiAgentPlatform key", () => {
     const p = baseProject();
     const n = normalizeProject(p);
-    expect(n.openclaw).toEqual({
+    expect(n.aiAgentPlatform).toEqual({
       linkedAgentIds: [],
       lastAgentHeartbeat: null,
       advisoryDrafts: {},
@@ -78,30 +78,30 @@ describe("normalizeProject – openclaw block", () => {
   });
 
   it("preserves existing linkedAgentIds after normalization (does not reset)", () => {
-    const p = baseProject({ openclaw: { linkedAgentIds: ["agent-42"], lastAgentHeartbeat: null, advisoryDrafts: {} } });
+    const p = baseProject({ aiAgentPlatform: { linkedAgentIds: ["agent-42"], lastAgentHeartbeat: null, advisoryDrafts: {} } });
     const n = normalizeProject(p);
-    expect(n.openclaw.linkedAgentIds).toEqual(["agent-42"]);
+    expect(n.aiAgentPlatform.linkedAgentIds).toEqual(["agent-42"]);
   });
 
   it("preserves existing advisoryDrafts after normalization", () => {
-    const p = baseProject({ openclaw: { linkedAgentIds: [], lastAgentHeartbeat: null, advisoryDrafts: { "d1": { content: "hello" } } } });
+    const p = baseProject({ aiAgentPlatform: { linkedAgentIds: [], lastAgentHeartbeat: null, advisoryDrafts: { "d1": { content: "hello" } } } });
     const n = normalizeProject(p);
-    expect(n.openclaw.advisoryDrafts).toEqual({ "d1": { content: "hello" } });
+    expect(n.aiAgentPlatform.advisoryDrafts).toEqual({ "d1": { content: "hello" } });
   });
 
-  it("fills in missing fields when openclaw is partial", () => {
-    const p = baseProject({ openclaw: { linkedAgentIds: ["x"] } });
+  it("fills in missing fields when aiAgentPlatform is partial", () => {
+    const p = baseProject({ aiAgentPlatform: { linkedAgentIds: ["x"] } });
     const n = normalizeProject(p);
-    expect(n.openclaw.linkedAgentIds).toEqual(["x"]);
-    expect(n.openclaw.lastAgentHeartbeat).toBeNull();
-    expect(n.openclaw.advisoryDrafts).toEqual({});
+    expect(n.aiAgentPlatform.linkedAgentIds).toEqual(["x"]);
+    expect(n.aiAgentPlatform.lastAgentHeartbeat).toBeNull();
+    expect(n.aiAgentPlatform.advisoryDrafts).toEqual({});
   });
 
-  it("replaces non-object openclaw values with the safe default scaffold", () => {
+  it("replaces non-object aiAgentPlatform values with the safe default scaffold", () => {
     for (const bad of [null, "bad", 42, true, []]) {
-      const p = baseProject({ openclaw: bad });
+      const p = baseProject({ aiAgentPlatform: bad });
       const n = normalizeProject(p);
-      expect(n.openclaw).toEqual({
+      expect(n.aiAgentPlatform).toEqual({
         linkedAgentIds: [],
         lastAgentHeartbeat: null,
         advisoryDrafts: {},

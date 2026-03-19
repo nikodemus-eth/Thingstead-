@@ -59,7 +59,7 @@ Thingstead enforces a deterministic governance model:
    - **Linux:** double-click `Start-Thingstead-Local.sh` (or `Start-Thingstead-LAN.sh`)
 3. Your default browser opens automatically to the app URL.
 
-**Data location:** Projects are stored in a client-side SQLite database (persisted to IndexedDB). In LAN mode, they are also mirrored to `.openclaw-data/` (next to the app bundle) so other machines on the same network can access them.
+**Data location:** Projects are stored in a client-side SQLite database (persisted to IndexedDB). In LAN mode, they are also mirrored to `.ai-agent-platform-data/` (next to the app bundle) so other machines on the same network can access them.
 
 ### Option B: Developer Run (from source)
 
@@ -481,7 +481,7 @@ The error _"Solo mode requires attestation notes (minimum 30 non-whitespace char
 ## 18. Privacy and Storage
 
 - **Local-first:** All project data is stored in a client-side SQLite database (persisted to your browser's IndexedDB). Nothing is sent to any external server.
-- **LAN mode only:** In LAN/portable mode, projects are also mirrored to a local `.openclaw-data/` directory on the machine running the server. Only machines on your local network can reach this.
+- **LAN mode only:** In LAN/portable mode, projects are also mirrored to a local `.ai-agent-platform-data/` directory on the machine running the server. Only machines on your local network can reach this.
 - **No telemetry:** Thingstead does not collect analytics, crash reports, or usage data.
 - **Backups:** Use **Export JSON** regularly. Browser storage can be cleared by the browser or the OS. Exported files are your durable record.
 

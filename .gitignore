@@ -13,8 +13,8 @@ dist-ssr
 test-results
 playwright-report
 playwright-artifacts
-.openclaw-data
-openclaw-dist
+.ai-agent-platform-data
+ai-agent-platform-dist
 tools/launchd
 *.local
 .env

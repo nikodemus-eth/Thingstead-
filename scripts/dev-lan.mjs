@@ -9,11 +9,11 @@ function run(cmd, args, opts = {}) {
   return child;
 }
 
-// Vite LAN dev server + local API backend for /api/* (OpenClaw data).
+// Vite LAN dev server + local API backend for /api/* (AIAgentPlatform data).
 // - Backend: localhost-only (proxied by Vite) to avoid exposing write endpoints directly on the LAN.
 // - Frontend: 0.0.0.0 so other machines can load the UI.
-const API_PORT = process.env.OPENCLAW_API_PORT || "4174";
-const VITE_PORT = process.env.OPENCLAW_VITE_PORT || "5173";
+const API_PORT = process.env.AI_AGENT_PLATFORM_API_PORT || "4174";
+const VITE_PORT = process.env.AI_AGENT_PLATFORM_VITE_PORT || "5173";
 
 const api = run("node", ["server/server.mjs", "--host", "127.0.0.1", "--port", API_PORT, "--strictPort"]);
 const vite = run(
@@ -22,7 +22,7 @@ const vite = run(
   {
     env: {
       ...process.env,
-      OPENCLAW_API_PROXY: `http://127.0.0.1:${API_PORT}`,
+      AI_AGENT_PLATFORM_API_PROXY: `http://127.0.0.1:${API_PORT}`,
     },
   }
 );

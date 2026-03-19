@@ -53,7 +53,7 @@ export function checkAccess({ actorType, capabilities, actionType }) {
  * - explicitType = ActorType.HUMAN, or
  * - actorId prefixed with "human:" (convention)
  *
- * Agent IDs are prefixed with "agent:" or "openclaw:".
+ * Agent IDs are prefixed with "agent:" or "ai-agent-platform:".
  *
  * @param {string} actorId - The actor identifier.
  * @param {string} [explicitType] - Explicit actor type override.
@@ -68,7 +68,7 @@ export function resolveActorType(actorId, explicitType) {
     return ActorType.HUMAN;
   }
   // Explicit agent prefixes
-  if (typeof actorId === "string" && (actorId.startsWith("agent:") || actorId.startsWith("openclaw:"))) {
+  if (typeof actorId === "string" && (actorId.startsWith("agent:") || actorId.startsWith("ai-agent-platform:"))) {
     return ActorType.AGENT;
   }
   // Fail-closed: unknown actor type defaults to lowest privilege (agent).

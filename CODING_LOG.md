@@ -56,7 +56,7 @@ Thorough code review of 34-file uncommitted diff. Found 2 critical, 4 high, 4 me
 - `aatGateChecks.js` — Reverted `void project;` pattern to idiomatic `_project` naming convention
 - `e2e/dashboard-dnd.spec.js` — Fixed persistence assertion to check `persisted ≈ after` (within 5px) instead of `persisted ≠ before`
 - `server/server.mjs` — Added comment on `phase_number: phase.id` assumption
-- `OpenClawAgentsWidget.jsx` — Added `setRemoteOcData(null)` on project switch to clear stale data
+- `AIAgentPlatformAgentsWidget.jsx` — Added `setRemoteOcData(null)` on project switch to clear stale data
 
 ### Test results
 - 802 tests pass (54 files), 0 failures
@@ -214,7 +214,7 @@ Implemented the Agent Automation Track — a 7-phase sequential governance lifec
 ## 2026-03-19: SQLite WASM Browser Compatibility Fix & Plan Cleanup
 
 ### What was done
-Fixed critical bugs preventing the SQLite migration from working in the browser, and removed the phantom "OpenClaws Agent Lifecycle" plan.
+Fixed critical bugs preventing the SQLite migration from working in the browser, and removed the phantom "AIAgentPlatform Agent Lifecycle" plan.
 
 **Bugs fixed:**
 1. **Cross-driver API mismatch** — `better-sqlite3` (Node) and `@sqlite.org/sqlite-wasm` (browser) have different APIs for prepared statements and transactions. Created `dbRun()`, `dbGetRow()`, and `dbTransaction()` adapter functions that abstract over both.
@@ -224,16 +224,16 @@ Fixed critical bugs preventing the SQLite migration from working in the browser,
 5. **Migration data not flushed to IndexedDB** — Added `scheduleFlush()` call after migration completes so migrated data persists across reloads.
 
 **Plan cleanup:**
-- Removed `openclaws-agent-lifecycle` plan (definition, loader entry, test reference). Not a real governance track.
+- Removed `ai-agent-platform-agent-lifecycle` plan (definition, loader entry, test reference). Not a real governance track.
 
 ### Files modified
 - `src/utils/sqliteDb.js` — Rewrote with `dbRun`/`dbGetRow`/`dbTransaction` adapter layer, fixed `persistToIndexedDB` export, stored `sqlite3` module reference
-- `src/plans/loader.js` — Removed openclaws-agent-lifecycle import and registration
-- `src/server/openclawApi.test.js` — Changed test to use `cpmai` plan instead of removed plan
+- `src/plans/loader.js` — Removed ai-agent-platform-agent-lifecycle import and registration
+- `src/server/aiAgentPlatformApi.test.js` — Changed test to use `cpmai` plan instead of removed plan
 - `vite.config.js` — Kept `optimizeDeps.exclude` (required for WASM binary path integrity)
 
 ### Files removed
-- `src/plans/openclaws-agent-lifecycle/definition.json`
+- `src/plans/ai-agent-platform-agent-lifecycle/definition.json`
 
 ### Test results
 - 667 unit tests pass (46 test files), 0 failures

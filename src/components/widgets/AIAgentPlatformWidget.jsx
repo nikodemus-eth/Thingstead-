@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
 import styles from "../Dashboard.module.css";
 import GlyphIcon from "../GlyphIcon.jsx";
-import { fetchOpenClawAgents, quickPropose, analyzeGate } from "../../utils/openclawBridge.js";
+import { fetchAIAgentPlatformAgents, quickPropose, analyzeGate } from "../../utils/aiAgentPlatformBridge.js";
 import { timeAgo } from "../../utils/timeAgo.js";
 
-export default function OpenClawAgentsWidget({ project }) {
+export default function AIAgentPlatformWidget({ project }) {
   const [remoteOcData, setRemoteOcData] = useState(null);
   const [proposing, setProposing] = useState(false);
   const [proposeText, setProposeText] = useState("");
@@ -14,13 +14,13 @@ export default function OpenClawAgentsWidget({ project }) {
     if (!project?.id) return;
     setRemoteOcData(null); // Clear stale data immediately on project switch
     let cancelled = false;
-    fetchOpenClawAgents(project.id).then((data) => {
+    fetchAIAgentPlatformAgents(project.id).then((data) => {
       if (!cancelled && data) setRemoteOcData(data);
     });
     return () => { cancelled = true; };
   }, [project?.id]);
 
-  const ocData = remoteOcData ?? project?.openclaw ?? null;
+  const ocData = remoteOcData ?? project?.aiAgentPlatform ?? null;
   const agents = ocData?.linkedAgentIds ?? [];
   const draftCount = Object.keys(ocData?.advisoryDrafts ?? {}).length;
   const lastHb = ocData?.lastAgentHeartbeat ?? null;
@@ -32,7 +32,7 @@ export default function OpenClawAgentsWidget({ project }) {
     await quickPropose({ projectId: project.id, draftId, content: proposeText.trim() });
     setProposeText("");
     // Refresh data after submitting
-    const fresh = await fetchOpenClawAgents(project.id);
+    const fresh = await fetchAIAgentPlatformAgents(project.id);
     if (fresh) setRemoteOcData(fresh);
     setProposing(false);
   };

@@ -4,7 +4,7 @@
  * Verifies the ECDSA P-256 signature embedded in a signed DLC bundle.
  *
  * Usage:
- *   node openclaws/dlc-verifier.mjs <signed.json>
+ *   node ai-agent-platform/dlc-verifier.mjs <signed.json>
  */
 
 import { createVerify } from "node:crypto";
@@ -20,7 +20,7 @@ const { stableStringify } = await import(resolve(__dirname, "../src/utils/canoni
 
 const [, , inputPath] = process.argv;
 if (!inputPath) {
-  console.error("Usage: node openclaws/dlc-verifier.mjs <signed.json>");
+  console.error("Usage: node ai-agent-platform/dlc-verifier.mjs <signed.json>");
   process.exit(1);
 }
 

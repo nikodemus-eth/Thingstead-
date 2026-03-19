@@ -10,7 +10,7 @@ import PhaseStatus from "./widgets/PhaseStatus.jsx";
 import RecentActivity from "./widgets/RecentActivity.jsx";
 import GateOverview from "./widgets/GateOverview.jsx";
 import BlockedArtifacts from "./widgets/BlockedArtifacts.jsx";
-import OpenClawAgentsWidget from "./widgets/OpenClawAgentsWidget.jsx";
+import AIAgentPlatformWidget from "./widgets/AIAgentPlatformWidget.jsx";
 import GlyphIcon from "./GlyphIcon.jsx";
 import styles from "./Dashboard.module.css";
 
@@ -40,10 +40,10 @@ const WIDGETS = {
     icon: "warning",
     component: BlockedArtifacts,
   },
-  OpenClawAgents: {
-    title: "OpenClaw Agents",
+  AIAgentPlatformAgents: {
+    title: "AI Agent Platform",
     icon: "audit",
-    component: OpenClawAgentsWidget,
+    component: AIAgentPlatformWidget,
   },
 };
 
@@ -53,7 +53,7 @@ const DEFAULT_LAYOUT = [
   { i: "RecentActivity", x: 0, y: 4, w: 4, h: 6 },
   { i: "GateOverview", x: 4, y: 6, w: 4, h: 5 },
   { i: "BlockedArtifacts", x: 8, y: 6, w: 4, h: 5 },
-  { i: "OpenClawAgents", x: 0, y: 11, w: 6, h: 6 },
+  { i: "AIAgentPlatformAgents", x: 0, y: 11, w: 6, h: 6 },
 ];
 
 function sanitizeLayout(layout) {

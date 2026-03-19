@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
- * OpenClaw × Thingstead – 3-Agent Fleet Demo
+ * AIAgentPlatform × Thingstead – 3-Agent Fleet Demo
  *
- * Simulates three OpenClaw agents (alpha, beta, gamma) registering with a
+ * Simulates three AIAgentPlatform agents (alpha, beta, gamma) registering with a
  * Thingstead project, sending heartbeats, and submitting advisory proposals.
  *
  * Usage:
- *   node openclaws/demo-3-agent-fleet.mjs [--base-url http://localhost:4173]
+ *   node ai-agent-platform/demo-3-agent-fleet.mjs [--base-url http://localhost:4173]
  *
  * Requires a running Thingstead server (npm run dev or npm run dev:lan).
  */
@@ -22,7 +22,7 @@ function parseArgs(argv) {
 }
 
 const { baseUrl } = parseArgs(process.argv.slice(2));
-const API = `${baseUrl}/api/openclaw`;
+const API = `${baseUrl}/api/ai-agent-platform`;
 const WRITE_INTENT_HEADER = "X-Thingstead-Write-Intent";
 const WRITE_INTENT_VALUE = "thingstead-ui";
 
@@ -49,7 +49,7 @@ async function get(path) {
   return res.json();
 }
 
-console.log("🚀 OpenClaw × Thingstead 3-Agent Fleet Demo");
+console.log("🚀 AIAgentPlatform × Thingstead 3-Agent Fleet Demo");
 console.log(`   Server: ${baseUrl}`);
 console.log("");
 
@@ -73,8 +73,8 @@ console.log("   ✓ Server connected:", health.integration);
 // 2. Create demo project
 console.log("\n── Step 2: Creating governed project…");
 const { project } = await post("/projects", {
-  name: `OpenClaw Personal Knowledge Fleet (demo-${Date.now().toString(36)})`,
-  planId: "openclaws-agent-lifecycle",
+  name: `AIAgentPlatform Personal Knowledge Fleet (demo-${Date.now().toString(36)})`,
+  planId: "cpmai",
   linkedAgentIds: [],
 });
 const projectId = project.id;
@@ -105,17 +105,17 @@ console.log(`   ✓ Gate advisory: ready=${gate.ready}, advisory=${gate.advisory
 
 // 6. Summary
 const final = await get(`/projects/${projectId}`);
-const oc = final.project.openclaw;
+const oc = final.project.aiAgentPlatform;
 console.log("\n── Summary ─────────────────────────────────────────");
 console.log(`   Project       : ${final.project.name}`);
 console.log(`   Agents linked : ${oc.linkedAgentIds.join(", ")}`);
 console.log(`   Last heartbeat: ${oc.lastAgentHeartbeat}`);
 console.log(`   Proposals     : ${Object.keys(oc.advisoryDrafts).length} advisory draft(s)`);
-console.log(`   Data file     : .openclaw-data/projects/${projectId}.json`);
+console.log(`   Data file     : .ai-agent-platform-data/projects/${projectId}.json`);
 console.log("");
 console.log("✅ Fleet demo complete. All data is advisory-only — deterministic core untouched.");
 console.log("");
 console.log("Next steps in Thingstead:");
 console.log(`   1. Open ${baseUrl}`);
-console.log("   2. Dashboard → 'OpenClaw Agents' widget → see 3 live agents");
+console.log("   2. Dashboard → 'AI Agent Platform' widget → see 3 live agents");
 console.log("   3. Open the project → review advisory proposals");
