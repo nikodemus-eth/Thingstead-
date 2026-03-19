@@ -13,6 +13,7 @@
 
 import { BindingStatus, ArtifactStatus } from "./types.js";
 import { resolveConstraint, resolveWaiverMinLength } from "./policy.js";
+import { evaluateRationale } from "./rationaleEvaluator.js";
 
 // ---------------------------------------------------------------------------
 // Internal helpers
@@ -118,10 +119,24 @@ export function isArtifactComplete(artifact, template, binding, policy, category
   if (template && Array.isArray(template.fields) && template.fields.length > 0) {
     const fieldValues = artifact.field_values || artifact.templateData || {};
     const requiredFields = template.fields.filter((f) => f.required);
-    if (requiredFields.length === 0) return true;
-    return requiredFields.every((field) =>
+    const fieldsOk = requiredFields.length === 0 || requiredFields.every((field) =>
       isRequiredFieldSatisfied(field, fieldValues[field.fieldId])
     );
+    if (!fieldsOk) return false;
+    // Rationale governance: if template requires rationale, it must also pass.
+    if (template.rationale_policy?.required) {
+      const rationaleResult = evaluateRationale(artifact.rationale, template.rationale_policy);
+      if (!rationaleResult.valid) return false;
+    }
+    return true;
+  }
+
+  // Non-templated artifacts with rationale_policy (e.g., AAT without registry fields).
+  // Check artifact-level rationale_policy when template doesn't provide one.
+  const artPolicy = template?.rationale_policy || artifact?.rationale_policy;
+  if (artPolicy?.required) {
+    const rationaleResult = evaluateRationale(artifact.rationale, artPolicy);
+    if (!rationaleResult.valid) return false;
   }
 
   // Non-templated fallback: meaningful written content counts as completion.
@@ -129,6 +144,32 @@ export function isArtifactComplete(artifact, template, binding, policy, category
   if (hasText(artifact.rationale, completionMin)) return true;
   if (hasText(artifact.notes, completionMin)) return true;
   return false;
+}
+
+/**
+ * Evaluates rationale governance for an artifact against its template's rationale_policy.
+ *
+ * @param {Object} artifact - The artifact to evaluate.
+ * @param {Object} [template] - Resolved template (may have rationale_policy).
+ * @returns {{ required: boolean, present: boolean, valid: boolean, mode: string|null, messages: string[] }}
+ */
+export function evaluateArtifactRationale(artifact, template) {
+  const rationalePolicy = template?.rationale_policy || artifact?.rationale_policy;
+  if (!rationalePolicy) {
+    return { required: false, present: false, valid: true, mode: null, messages: [] };
+  }
+
+  const rationale = artifact?.rationale;
+  const present = typeof rationale === "string" && rationale.trim().length > 0;
+  const result = evaluateRationale(rationale, rationalePolicy);
+
+  return {
+    required: rationalePolicy.required === true,
+    present,
+    valid: result.valid,
+    mode: rationalePolicy.quality_mode || "basic",
+    messages: result.messages,
+  };
 }
 
 // ---------------------------------------------------------------------------

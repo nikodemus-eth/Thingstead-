@@ -10,13 +10,15 @@
           "name": "Agent Charter",
           "category": "core",
           "isGateBlocking": true,
-          "templateSlug": "aat.agent-charter.v1"
+          "templateSlug": "aat.agent-charter.v1",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "name": "Policy Card",
           "category": "core",
           "isGateBlocking": true,
-          "templateSlug": "aat.policy-card.v1"
+          "templateSlug": "aat.policy-card.v1",
+          "rationale_policy": { "required": true, "min_length": 50, "required_for_gate_blocking": true, "quality_mode": "strict" }
         }
       ]
     },
@@ -30,7 +32,8 @@
           "name": "Context Surface",
           "category": "core",
           "isGateBlocking": true,
-          "templateSlug": "aat.context-surface.v1"
+          "templateSlug": "aat.context-surface.v1",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         }
       ]
     },
@@ -44,7 +47,8 @@
           "name": "Interface Contract",
           "category": "core",
           "isGateBlocking": true,
-          "templateSlug": "aat.interface-contract.v1"
+          "templateSlug": "aat.interface-contract.v1",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         }
       ]
     },
@@ -58,13 +62,15 @@
           "name": "Capability Map",
           "category": "core",
           "isGateBlocking": true,
-          "templateSlug": "aat.capability-map.v1"
+          "templateSlug": "aat.capability-map.v1",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "name": "Inference Routing Table",
           "category": "core",
           "isGateBlocking": true,
-          "templateSlug": "aat.inference-routing.v1"
+          "templateSlug": "aat.inference-routing.v1",
+          "rationale_policy": { "required": true, "min_length": 50, "required_for_gate_blocking": true, "quality_mode": "strict" }
         }
       ]
     },
@@ -78,13 +84,15 @@
           "name": "Validation Plan",
           "category": "core",
           "isGateBlocking": true,
-          "templateSlug": "aat.validation-plan.v1"
+          "templateSlug": "aat.validation-plan.v1",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "name": "Adversarial Test Pack",
           "category": "core",
           "isGateBlocking": true,
-          "templateSlug": "aat.adversarial-test-pack.v1"
+          "templateSlug": "aat.adversarial-test-pack.v1",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         }
       ]
     },
@@ -98,13 +106,15 @@
           "name": "Orchestration Graph",
           "category": "core",
           "isGateBlocking": true,
-          "templateSlug": "aat.orchestration-graph.v1"
+          "templateSlug": "aat.orchestration-graph.v1",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "name": "Deployment Profile",
           "category": "core",
           "isGateBlocking": true,
-          "templateSlug": "aat.deployment-profile.v1"
+          "templateSlug": "aat.deployment-profile.v1",
+          "rationale_policy": { "required": true, "min_length": 50, "required_for_gate_blocking": true, "quality_mode": "strict" }
         }
       ]
     },
@@ -118,7 +128,8 @@
           "name": "Runtime Integrity Profile",
           "category": "core",
           "isGateBlocking": true,
-          "templateSlug": "aat.runtime-integrity-profile.v1"
+          "templateSlug": "aat.runtime-integrity-profile.v1",
+          "rationale_policy": { "required": true, "min_length": 50, "required_for_gate_blocking": true, "quality_mode": "strict" }
         }
       ]
     }

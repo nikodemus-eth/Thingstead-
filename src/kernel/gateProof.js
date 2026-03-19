@@ -12,7 +12,7 @@
  */
 
 import { sha256HexFromString, stableStringify } from "./hash.js";
-import { isArtifactWaived, isArtifactComplete, computeArtifactStatus } from "./artifactEvaluator.js";
+import { isArtifactWaived, isArtifactComplete, computeArtifactStatus, evaluateArtifactRationale } from "./artifactEvaluator.js";
 
 // ---------------------------------------------------------------------------
 // Proof generation
@@ -77,6 +77,14 @@ export function generateGateProof(phase, resolveTemplate, policy, decision, acto
         snapshot.completionMethod = "non-templated";
       }
     }
+
+    // Include rationale governance evaluation.
+    const rationaleEval = evaluateArtifactRationale(artifact, template);
+    snapshot.rationaleRequired = rationaleEval.required;
+    snapshot.rationalePresent = rationaleEval.present;
+    snapshot.rationaleValid = rationaleEval.valid;
+    snapshot.rationaleMode = rationaleEval.mode;
+    snapshot.rationaleMessages = rationaleEval.messages;
 
     return snapshot;
   });

@@ -91,6 +91,7 @@ export function buildProjectFromTemplate({
         comments: [],
         lastModified: now,
         waiver: null,
+        ...(artifact.rationale_policy ? { rationale_policy: artifact.rationale_policy } : {}),
       })),
     })),
     audit_log: [],

@@ -68,7 +68,11 @@ export {
   isArtifactComplete,
   computeArtifactStatus,
   countPhaseWaivers,
+  evaluateArtifactRationale,
 } from "./artifactEvaluator.js";
+
+// Rationale quality evaluation (read-only analysis)
+export { evaluateRationale, defaultAatRationalePolicy } from "./rationaleEvaluator.js";
 
 // Gate evaluation (read-only analysis)
 export { isGateReady } from "./gateEvaluator.js";

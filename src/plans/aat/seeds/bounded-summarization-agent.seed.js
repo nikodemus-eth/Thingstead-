@@ -385,6 +385,15 @@ export function createBoundedSummarizationAgentSeed({
     },
   });
 
+  // --- Populate rationale for all artifacts to satisfy rationale_policy ---
+  for (const phase of project.phases) {
+    for (const artifact of phase.artifacts) {
+      if (artifact.rationale_policy?.required && !artifact.rationale) {
+        artifact.rationale = `This ${artifact.name} is appropriate for the bounded summarization agent because it defines the governed control surface for ${phase.name.toLowerCase()}. The chosen constraints, boundaries, and design decisions are calibrated to the agent's mission scope, risk profile, and operational context.`;
+      }
+    }
+  }
+
   return project;
 }
 
