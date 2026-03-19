@@ -15,23 +15,57 @@ import { computeArtifactStatus, isArtifactComplete, isArtifactWaived } from "../
 import { statusLabel } from "../utils/statusHelpers.js";
 import { getRationaleGuidance } from "../utils/rationaleGuidance.js";
 import { guidanceForTemplateField } from "../utils/fieldGuidance.js";
+import { getTemplateUiDefinition } from "../plans/aat/ui-definitions.js";
 import { AIPO_PLAN_ID } from "../plans/aipo-governance/index.js";
 
 const EMPTY_TEMPLATE_DATA = {};
 
-function buildGuidedSteps(artifactTemplate) {
+/**
+ * Finds the AAT UI definition section ID for a given field path.
+ * Returns null if no UI definition exists or the field is not in any section.
+ */
+function findSectionForField(templateId, fieldId) {
+  const uiDef = getTemplateUiDefinition(templateId);
+  if (!uiDef?.sections) return null;
+  for (const section of uiDef.sections) {
+    for (const field of section.fields || []) {
+      if (field.path === fieldId) return section.id;
+      // Also check nested item_schema fields for object_array kinds
+      if (field.item_schema) {
+        for (const nested of field.item_schema) {
+          if (nested.path === fieldId) return section.id;
+        }
+      }
+    }
+  }
+  return null;
+}
+
+function buildGuidedSteps(artifactTemplate, templateId) {
   const steps = [];
   if (artifactTemplate?.fields?.length) {
     artifactTemplate.fields.forEach((field) => steps.push({ kind: "template", field }));
+    steps.push({ kind: "rationale" });
+  } else {
+    // No template registry fields (e.g., AAT artifacts). If an AAT UI definition
+    // exists, create a per-section rationale step so each section gets tailored
+    // guidance in the sidebar.
+    const uiDef = templateId ? getTemplateUiDefinition(templateId) : null;
+    if (uiDef?.sections?.length) {
+      for (const section of uiDef.sections) {
+        steps.push({ kind: "rationale", sectionId: section.id, sectionTitle: section.title });
+      }
+    } else {
+      steps.push({ kind: "rationale" });
+    }
   }
-  steps.push({ kind: "rationale" });
   steps.push({ kind: "notes" });
   return steps;
 }
 
 function stepTitle(step) {
   if (step.kind === "template") return step.field.label;
-  if (step.kind === "rationale") return "Rationale";
+  if (step.kind === "rationale") return step.sectionTitle || "Rationale";
   return "Notes";
 }
 
@@ -67,7 +101,10 @@ export default function ArtifactEditor({
     artifact?.field_values ||
     artifact?.templateData ||
     EMPTY_TEMPLATE_DATA;
-  const steps = useMemo(() => buildGuidedSteps(artifactTemplate), [artifactTemplate]);
+  const steps = useMemo(
+    () => buildGuidedSteps(artifactTemplate, artifact?.template_id),
+    [artifactTemplate, artifact?.template_id]
+  );
 
   const computedStatus = computeArtifactStatus(artifact, currentPhaseId);
   const computedLabel = statusLabel(computedStatus);
@@ -271,9 +308,17 @@ export default function ArtifactEditor({
   const guidance = useMemo(() => {
     if (!currentStep) return null;
     if (currentStep.kind === "template") {
+      // For template field steps, check if this field belongs to an AAT section.
+      const sectionId = findSectionForField(artifact?.template_id, currentStep.field?.fieldId);
+      if (sectionId) {
+        const sectionGuidance = getRationaleGuidance(artifact?.template_id, sectionId);
+        // Only use section guidance if it's a real override (not baseline fallback)
+        if (sectionGuidance !== getRationaleGuidance()) return sectionGuidance;
+      }
       return guidanceForTemplateField(currentStep.field, isGateBlocking);
     }
     if (currentStep.kind === "rationale") {
+      // Per-section rationale steps carry their own sectionId from buildGuidedSteps.
       return getRationaleGuidance(artifact?.template_id, currentStep.sectionId);
     }
     return {

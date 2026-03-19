@@ -43,7 +43,7 @@ describe("rationaleGuidance", () => {
     });
 
     it("returns AAT section override for known template+section", () => {
-      const guidance = getRationaleGuidance("aat.agent-charter.v1", "authority-model");
+      const guidance = getRationaleGuidance("aat.agent-charter.v1", "authority_model");
       expect(guidance).not.toBe(RATIONALE_BASELINE);
       expect(guidance.why).toContain("authority boundaries");
       expect(guidance.gateText).toContain("block approval");
@@ -58,16 +58,16 @@ describe("rationaleGuidance", () => {
     it("returns AAT overrides for all 11 templates", () => {
       const templateSections = [
         ["aat.agent-charter.v1", "identity"],
-        ["aat.policy-card.v1", "tool-permissions"],
-        ["aat.context-surface.v1", "approved-sources"],
-        ["aat.interface-contract.v1", "input-schema"],
+        ["aat.policy-card.v1", "tool_permissions"],
+        ["aat.context-surface.v1", "approved_sources"],
+        ["aat.interface-contract.v1", "input_schema"],
         ["aat.capability-map.v1", "capabilities"],
-        ["aat.inference-routing.v1", "routing-rules"],
-        ["aat.validation-plan.v1", "test-class-requirements"],
-        ["aat.adversarial-test-pack.v1", "test-definitions"],
-        ["aat.orchestration-graph.v1", "failure-behavior"],
-        ["aat.deployment-profile.v1", "activation-gate"],
-        ["aat.runtime-integrity-profile.v1", "drift-detection"],
+        ["aat.inference-routing.v1", "routing_rules"],
+        ["aat.validation-plan.v1", "test_class_requirements"],
+        ["aat.adversarial-test-pack.v1", "test_definitions"],
+        ["aat.orchestration-graph.v1", "failure_behavior"],
+        ["aat.deployment-profile.v1", "activation_gate"],
+        ["aat.runtime-integrity-profile.v1", "drift_detection"],
       ];
 
       for (const [templateId, sectionId] of templateSections) {
@@ -85,7 +85,7 @@ describe("rationaleGuidance", () => {
     });
 
     it("all guidance objects are frozen", () => {
-      const guidance = getRationaleGuidance("aat.agent-charter.v1", "authority-model");
+      const guidance = getRationaleGuidance("aat.agent-charter.v1", "authority_model");
       expect(() => { guidance.why = "tampered"; }).toThrow();
     });
   });
