@@ -1,5 +1,51 @@
 # Coding Log — Thingstead+
 
+## 2026-03-19: Agent Automation Track (AAT) Implementation
+
+### What was done
+Implemented the Agent Automation Track — a 7-phase sequential governance lifecycle for AI agent development. AAT treats agents as governed execution graphs with bounded authority, not as models.
+
+**New files (core):**
+- `src/plans/aat/definition.json` — Plan definition (7 phases, T1-T7)
+- `src/plans/aat/index.js` — Builder using `buildProjectFromTemplate`
+- `src/plans/aat/validate.js` — Profile validator (7 canonical phase names)
+- `src/data/aat-template.json` — Phase/artifact template with 11 gate-blocking artifacts
+- `src/kernel/aatGateChecks.js` — AAT-specific CTL gate checks for all 7 phases
+
+**New files (seed):**
+- `src/plans/aat/seeds/bounded-summarization-agent.seed.js` — Fully populated example project (summarization agent with bounded authority, no outbound writes)
+
+**New files (UI):**
+- `src/plans/aat/ui-definitions.js` — UI field-definition layer for all 11 templates (rendering metadata, not persistence)
+
+**New files (tests):**
+- `src/plans/aat/index.test.js` — Builder tests (8 tests)
+- `src/plans/aat/validate.test.js` — Validator tests (3 tests)
+- `src/kernel/aatGateChecks.test.js` — Gate check tests (12 tests)
+- `src/plans/aat/seeds/bounded-summarization-agent.seed.test.js` — Seed tests (13 tests)
+- `src/kernel/aatGateChecks.redteam.test.js` — Adversarial gate check tests (28 tests)
+
+**Modified files:**
+- `src/kernel/governanceTracks.js` — Added `AGENT_AUTOMATION` track
+- `src/kernel/trackPolicies.js` — Added track config (sequential, strict, tiered friction)
+- `src/kernel/trackPolicies.test.js` — Updated track count assertion
+- `src/plans/loader.js` — Registered AAT definition
+- `src/plans/registry.js` — Registered builder + validator
+- `docs/data-dictionary.md` — Added AAT plan details, template IDs, policy extension
+
+### Key decisions
+- **Native integration only**: No new storage models, no new persistence, no computed state persistence. AAT uses existing Project → Phase → Artifact hierarchy.
+- **Template-binding via templateSlug**: All 11 artifacts bind to template IDs (`aat.agent-charter.v1`, etc.) through the existing `artifact.template_id` mechanism.
+- **CTL checks as post-evaluation hook**: Phase-specific semantic checks (tool overlap, routing coverage, etc.) run after generic artifact completeness, extending rather than replacing the gate engine.
+- **Policy extension pattern**: `policy.aat` section carries AAT-specific enforcement flags (require_policy_card, require_adversarial_tests, etc.) merged through `compilePolicyForTrack`.
+- **UI definitions as presentation metadata**: Pure rendering specification, not a storage or validation system. Maps template fields to control types (text, textarea, string_array, object_array, json_editor, etc.).
+
+### Test results
+- 752 unit tests pass (51 test files), 0 failures
+- 64 new tests (36 functional + 28 red team adversarial)
+
+---
+
 ## 2026-03-19: SQLite WASM Browser Compatibility Fix & Plan Cleanup
 
 ### What was done

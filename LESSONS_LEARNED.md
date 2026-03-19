@@ -152,3 +152,33 @@
 - Naming convention: `*.redteam.test.js` keeps adversarial tests organizationally distinct from happy-path tests
 - Red team tests verify **rejection** behavior (fail-closed, hash mismatches, constraint violations) rather than acceptance
 - Discovered bugs should be documented with `KNOWN BUG:` prefix in test names and assertions that verify the *current* (buggy) behavior — this creates regression tests that will break when the bug is fixed, prompting the fix to update the test
+
+## Agent Automation Track (AAT) Integration
+
+### Plan Integration Pattern: buildProjectFromTemplate
+- New plans should prefer `buildProjectFromTemplate` from `buildUtils.js` over hand-rolling project construction — it handles policy compilation, UUID generation, governance mode normalization, and standard field scaffolding
+- The `phaseExtras` callback allows plan-specific fields per phase without modifying the shared builder
+- `templateSlug` in template data maps to `artifact.template_id` in the built project — this is how artifacts bind to their templates
+
+### CTL Gate Checks as a Separate Layer
+- The generic gate engine (`isGateReady` + `generateGateProof`) handles structural completeness: are artifacts done or waived?
+- AAT adds a **semantic validation layer** (`aatGateChecks.js`) that enforces cross-artifact constraints: tool allow/deny overlap, routing coverage, denied tool cross-phase checks, adversarial test failure blocking
+- This separation means the generic engine never needs plan-specific logic — new tracks add their own CTL modules
+- Key pattern: each phase has its own checker function in a `PHASE_CHECKERS` map, dispatched by phase ID
+
+### Cross-Phase Validation
+- AAT T4 (Capability Mapping) must cross-check against T1 (Policy Card) to verify no capability uses a denied tool
+- This requires the full project object, not just the current phase — gate check functions receive `(phase, project)` to enable cross-phase lookups
+- The pattern is: find the other phase by ID, extract its artifact's field_values, validate the relationship
+
+### UI Field Definitions as Presentation Metadata
+- The UI layer maps template fields to control types without introducing persistence or validation concerns
+- Sections group related fields for authoring ergonomics; field `path` maps to `field_values[path]`
+- Object arrays use `item_schema` to define repeatable row shapes — this is the most complex control type
+- `json_editor` kind is a clean fallback for fields like `input_schema`/`output_schema` that are too complex for structured editors in MVP
+- The UI definition is a frozen lookup table, not a reactive component — rendering logic consumes it declaratively
+
+### Seed Projects for End-to-End Verification
+- A seed factory function (e.g., `createBoundedSummarizationAgentSeed`) proves the full integration path: plan → builder → artifacts → field_values → gate checks → pass
+- Seeds should populate realistic starter data that passes all gate checks — this makes them immediately useful for UI development, integration testing, and demos
+- The seed must use the plan's real builder (`buildNewAatProject`) and layer field_values on top, rather than constructing a project from scratch — this ensures the seed stays compatible with builder changes

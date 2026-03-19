@@ -305,6 +305,61 @@ Registered in `src/plans/loader.js`. Each plan has a `definition.json`:
 | `aipo-governance` | 8 (P0-P7) | Sequential | AIPO document lifecycle with 39 artifacts |
 | `pmi-waterfall` | 8 (W1-W8) | Sequential | PMI waterfall with 32 artifacts |
 | `pmi-agile` | 8 (A1-A8) | Iterative | PMI agile with sprint loops (phases 2-4) |
+| `aat` | 7 (T1-T7) | Sequential | Agent Automation Track with 11 governance artifacts |
+
+### AAT Plan Details
+
+The Agent Automation Track governs AI agent development through 7 phases:
+
+| Phase | Code | Name | Artifacts | Gate Checks |
+|-------|------|------|-----------|-------------|
+| T1 | T1 | Agent Charter | Agent Charter, Policy Card | Mission/authority validation, tool allow/deny overlap |
+| T2 | T2 | Context Surface | Context Surface | Source/modality validation, token limits |
+| T3 | T3 | Interface Contracts | Interface Contract | Schema presence, rejection enforcement |
+| T4 | T4 | Capability Mapping | Capability Map, Inference Routing | Route coverage, denied tool cross-check, reasoning routing |
+| T5 | T5 | Agent Validation | Validation Plan, Adversarial Test Pack | Test minimums, critical failure blocking |
+| T6 | T6 | Orchestration | Orchestration Graph, Deployment Profile | Node presence, identity binding, prod attestation, memory policy |
+| T7 | T7 | Runtime Integrity | Runtime Integrity Profile | Telemetry, drift detection, integrity actions |
+
+### AAT Template IDs
+
+| Template ID | Phase | Category | Gate-Blocking |
+|-------------|-------|----------|---------------|
+| `aat.agent-charter.v1` | T1 | core | ✓ |
+| `aat.policy-card.v1` | T1 | core | ✓ |
+| `aat.context-surface.v1` | T2 | core | ✓ |
+| `aat.interface-contract.v1` | T3 | core | ✓ |
+| `aat.capability-map.v1` | T4 | core | ✓ |
+| `aat.inference-routing.v1` | T4 | core | ✓ |
+| `aat.validation-plan.v1` | T5 | core | ✓ |
+| `aat.adversarial-test-pack.v1` | T5 | core | ✓ |
+| `aat.orchestration-graph.v1` | T6 | core | ✓ |
+| `aat.deployment-profile.v1` | T6 | core | ✓ |
+| `aat.runtime-integrity-profile.v1` | T7 | core | ✓ |
+
+### AAT Governance Track
+
+| Property | Value |
+|----------|-------|
+| Track name | `AGENT_AUTOMATION` |
+| Gate mode | Sequential |
+| Change control | Formal CCB |
+| Gate enforcement | Strict |
+| No-go continuation | Blocked |
+| Core waiver minimum | 80 chars |
+| Conditional waiver minimum | 40 chars |
+
+### AAT Policy Extension (`policy.aat`)
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `pattern_type` | `"automation"` \| `"skill"` \| `"agent"` \| `"agentic_workflow"` | Agent classification |
+| `require_policy_card` | boolean | Enforce Policy Card artifact |
+| `require_inference_routes` | boolean | Enforce routing for reasoning capabilities |
+| `require_adversarial_tests` | boolean | Enforce adversarial test pack |
+| `require_runtime_integrity` | boolean | Enforce runtime integrity profile |
+| `prod_requires_human_attestation` | boolean | Require human approval for production |
+| `allow_persistent_memory` | boolean | Whether persistent state model is allowed |
 
 ---
 
