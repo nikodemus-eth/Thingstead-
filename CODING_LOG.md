@@ -1,5 +1,35 @@
 # Coding Log — Thingstead+
 
+## 2026-03-19: SQLite WASM Browser Compatibility Fix & Plan Cleanup
+
+### What was done
+Fixed critical bugs preventing the SQLite migration from working in the browser, and removed the phantom "OpenClaws Agent Lifecycle" plan.
+
+**Bugs fixed:**
+1. **Cross-driver API mismatch** — `better-sqlite3` (Node) and `@sqlite.org/sqlite-wasm` (browser) have different APIs for prepared statements and transactions. Created `dbRun()`, `dbGetRow()`, and `dbTransaction()` adapter functions that abstract over both.
+2. **`db.export()` doesn't exist in WASM oo1** — Replaced with `sqlite3.capi.sqlite3_js_db_export(db)` for serializing the in-memory DB to IndexedDB.
+3. **`db.transaction(fn)` return semantics differ** — better-sqlite3 returns a wrapper function; WASM oo1 executes immediately. `dbTransaction()` handles both.
+4. **Stale Vite dep cache** — Removing then re-adding `optimizeDeps.exclude` left a broken pre-bundled WASM module in `.vite/deps/`. Required cache clear.
+5. **Migration data not flushed to IndexedDB** — Added `scheduleFlush()` call after migration completes so migrated data persists across reloads.
+
+**Plan cleanup:**
+- Removed `openclaws-agent-lifecycle` plan (definition, loader entry, test reference). Not a real governance track.
+
+### Files modified
+- `src/utils/sqliteDb.js` — Rewrote with `dbRun`/`dbGetRow`/`dbTransaction` adapter layer, fixed `persistToIndexedDB` export, stored `sqlite3` module reference
+- `src/plans/loader.js` — Removed openclaws-agent-lifecycle import and registration
+- `src/server/openclawApi.test.js` — Changed test to use `cpmai` plan instead of removed plan
+- `vite.config.js` — Kept `optimizeDeps.exclude` (required for WASM binary path integrity)
+
+### Files removed
+- `src/plans/openclaws-agent-lifecycle/definition.json`
+
+### Test results
+- 667 unit tests pass (46 test files), 0 failures
+- Browser verified: KV operations work, IndexedDB persistence survives reload, no quota banner
+
+---
+
 ## 2026-03-01: Step 0 — Repository Setup
 
 ### What was done

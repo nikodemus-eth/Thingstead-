@@ -113,14 +113,14 @@ describe.sequential("OpenClaw API", () => {
     const res = await fetch(`${baseUrl}/api/openclaw/projects`, {
       method: "POST",
       headers: JSON_WRITE_HEADERS,
-      body: JSON.stringify({ name: "Test Fleet", planId: "openclaws-agent-lifecycle" }),
+      body: JSON.stringify({ name: "Test Fleet", planId: "cpmai" }),
     });
     expect(res.status).toBe(201);
     const body = await res.json();
     expect(body.ok).toBe(true);
     expect(typeof body.project.id).toBe("string");
     expect(body.project.name).toBe("Test Fleet");
-    expect(body.project.plan_id).toBe("openclaws-agent-lifecycle");
+    expect(body.project.plan_id).toBe("cpmai");
     expect(body.project.openclaw.linkedAgentIds).toEqual([]);
     expect(body.project.openclaw.advisoryDrafts).toEqual({});
   });

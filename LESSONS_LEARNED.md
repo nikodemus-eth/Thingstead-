@@ -133,6 +133,21 @@
 - This rejects valid ISO8601 timestamps like `"2025-01-01T00:00:00Z"` (no milliseconds) or `"2025-01-01T00:00:00+00:00"` (offset format)
 - This is a deliberate strictness choice — it prevents ambiguity in canonical forms — but it can cause import failures with external tools that use different ISO8601 formats
 
+### Cross-Driver SQLite API Compatibility
+- `better-sqlite3` and `@sqlite.org/sqlite-wasm` oo1 have fundamentally different prepared statement APIs despite both being SQLite in JS
+- `stmt.run(p1, p2)` in better-sqlite3 becomes `db.exec({ sql, bind: [p1, p2] })` in WASM oo1
+- `stmt.get(p1)` returns a row object in better-sqlite3; WASM oo1 uses `db.selectObject(sql, [p1])` which throws on 0 rows
+- `db.transaction(fn)` returns a wrapper function in better-sqlite3 (must call it), but runs immediately in WASM oo1
+- `db.export()` in better-sqlite3 becomes `sqlite3.capi.sqlite3_js_db_export(db)` in WASM
+- Solution: thin adapter functions (`dbRun`, `dbGetRow`, `dbTransaction`) that branch on `IS_NODE`
+- General lesson: test with the actual browser driver, not just the Node stand-in
+
+### Vite WASM Module Loading Pitfalls
+- `optimizeDeps.exclude` is required for WASM packages — pre-bundling breaks relative `.wasm` binary path resolution
+- Removing then re-adding the exclude does not clear the stale cache — must manually delete `node_modules/.vite`
+- Dynamic `import()` of excluded packages still resolves correctly in Vite dev mode after a clean cache
+- The `assetsInclude` config ensures `.wasm` files get proper MIME types when served
+
 ### Red Team Tests as Separate Files
 - Naming convention: `*.redteam.test.js` keeps adversarial tests organizationally distinct from happy-path tests
 - Red team tests verify **rejection** behavior (fail-closed, hash mismatches, constraint violations) rather than acceptance

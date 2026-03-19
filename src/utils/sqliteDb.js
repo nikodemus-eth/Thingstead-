@@ -5,6 +5,11 @@
  * Node/test: better-sqlite3 (in-memory native)
  *
  * All kv* functions are synchronous. Only initDb() is async.
+ *
+ * IMPORTANT — API differences between the two drivers:
+ *   better-sqlite3:            stmt.run(p1,p2)  /  stmt.get(p1)  → row object
+ *   @sqlite.org/sqlite-wasm:   db.exec({sql,bind})  /  db.selectObject(sql,[p1])
+ * The dbRun / dbGetRow helpers abstract over this.
  */
 
 const IS_NODE =
@@ -13,7 +18,8 @@ const IS_NODE =
   process.versions.node != null;
 
 let db = null;
-let stmtCache = {};
+let sqlite3 = null;          // Browser only — reference to WASM sqlite3 module
+let stmtCache = {};          // Node only — prepared statement cache
 let opts = {};
 let flushTimer = null;
 const FLUSH_DELAY_MS = 2000;
@@ -33,15 +39,57 @@ function runSchema(database) {
   database.exec(SCHEMA_SQL_META);
 }
 
+// ---------------------------------------------------------------------------
+// Cross-driver helpers
+// ---------------------------------------------------------------------------
+// These abstract over the API differences between better-sqlite3 and
+// @sqlite.org/sqlite-wasm oo1 so callers don't need to branch.
+
 function clearStmtCache() {
   stmtCache = {};
 }
 
-function getStmt(sql) {
-  if (!stmtCache[sql]) {
-    stmtCache[sql] = db.prepare(sql);
+/**
+ * Node: uses a prepared-statement cache for performance.
+ * Browser: delegates to db.exec({sql, bind}).
+ */
+function dbRun(sql, ...params) {
+  if (IS_NODE) {
+    if (!stmtCache[sql]) stmtCache[sql] = db.prepare(sql);
+    stmtCache[sql].run(...params);
+  } else {
+    db.exec({ sql, bind: params });
   }
-  return stmtCache[sql];
+}
+
+/**
+ * Runs fn inside a transaction.
+ * better-sqlite3: db.transaction(fn) returns a wrapper, must call it.
+ * WASM oo1:       db.transaction(fn) executes immediately, returns undefined.
+ */
+function dbTransaction(fn) {
+  if (IS_NODE) {
+    db.transaction(fn)();
+  } else {
+    db.transaction(fn);
+  }
+}
+
+/**
+ * Returns a single row as {col: value} or null.
+ * Node: stmt.get()  →  row | undefined
+ * Browser: db.selectObject()  (throws if 0 rows)
+ */
+function dbGetRow(sql, ...params) {
+  if (IS_NODE) {
+    if (!stmtCache[sql]) stmtCache[sql] = db.prepare(sql);
+    return stmtCache[sql].get(...params) ?? null;
+  }
+  try {
+    return db.selectObject(sql, params);
+  } catch {
+    return null;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -105,7 +153,7 @@ function scheduleFlush() {
 export async function persistToIndexedDB() {
   if (!db || IS_NODE || opts.persistToIndexedDB === false) return;
   try {
-    const bytes = db.export();
+    const bytes = sqlite3.capi.sqlite3_js_db_export(db);
     await saveBytesToIdb(bytes);
   } catch {
     // Non-fatal.
@@ -116,18 +164,13 @@ export async function persistToIndexedDB() {
 // localStorage migration
 // ---------------------------------------------------------------------------
 
-function migrateFromLocalStorage(database) {
+function migrateFromLocalStorage() {
   if (typeof localStorage === "undefined") return;
   if (typeof localStorage.key !== "function") return;
 
   // Check if already migrated.
-  try {
-    const stmt = database.prepare("SELECT value FROM meta WHERE key = 'migrated_from_localstorage'");
-    const row = stmt.get();
-    if (row) return;
-  } catch {
-    // Table might not exist yet — proceed.
-  }
+  const row = dbGetRow("SELECT value FROM meta WHERE key = ?", "migrated_from_localstorage");
+  if (row) return;
 
   const keysToMigrate = [];
   for (let i = 0; i < localStorage.length; i++) {
@@ -139,19 +182,18 @@ function migrateFromLocalStorage(database) {
 
   if (keysToMigrate.length === 0) return;
 
-  const insert = database.prepare("INSERT OR REPLACE INTO kv (key, value) VALUES (?, ?)");
-  const insertMeta = database.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)");
-
-  const runInTransaction = database.transaction(() => {
+  dbTransaction(() => {
     for (const key of keysToMigrate) {
       const value = localStorage.getItem(key);
       if (value !== null) {
-        insert.run(key, value);
+        dbRun("INSERT OR REPLACE INTO kv (key, value) VALUES (?, ?)", key, value);
       }
     }
-    insertMeta.run("migrated_from_localstorage", new Date().toISOString());
+    dbRun("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)", "migrated_from_localstorage", new Date().toISOString());
   });
-  runInTransaction();
+
+  // Flush immediately after migration — don't rely on debounce.
+  scheduleFlush();
 
   // Clear migrated keys from localStorage.
   for (const key of keysToMigrate) {
@@ -175,13 +217,13 @@ export async function initDb(initOpts = {}) {
     const BetterSqlite3 = (await import("better-sqlite3")).default;
     db = new BetterSqlite3(":memory:");
     runSchema(db);
-    migrateFromLocalStorage(db);
+    migrateFromLocalStorage();
     return;
   }
 
   // Browser — use @sqlite.org/sqlite-wasm
   const { default: sqlite3InitModule } = await import("@sqlite.org/sqlite-wasm");
-  const sqlite3 = await sqlite3InitModule();
+  sqlite3 = await sqlite3InitModule();
   const oo = sqlite3.oo1;
 
   // Try restoring from IndexedDB first.
@@ -196,14 +238,14 @@ export async function initDb(initOpts = {}) {
         sqlite3.capi.SQLITE_DESERIALIZE_RESIZEABLE
       );
       runSchema(db);
-      migrateFromLocalStorage(db);
+      migrateFromLocalStorage();
       return;
     }
   }
 
   db = new oo.DB();
   runSchema(db);
-  migrateFromLocalStorage(db);
+  migrateFromLocalStorage();
 
   // Register beforeunload for best-effort final flush.
   if (opts.persistToIndexedDB !== false) {
@@ -223,17 +265,17 @@ export function getDb() {
 }
 
 export function kvGet(key) {
-  const row = getStmt("SELECT value FROM kv WHERE key = ?").get(key);
+  const row = dbGetRow("SELECT value FROM kv WHERE key = ?", key);
   return row ? row.value : null;
 }
 
 export function kvSet(key, value) {
-  getStmt("INSERT OR REPLACE INTO kv (key, value) VALUES (?, ?)").run(key, value);
+  dbRun("INSERT OR REPLACE INTO kv (key, value) VALUES (?, ?)", key, value);
   scheduleFlush();
 }
 
 export function kvDelete(key) {
-  getStmt("DELETE FROM kv WHERE key = ?").run(key);
+  dbRun("DELETE FROM kv WHERE key = ?", key);
   scheduleFlush();
 }
 
@@ -243,13 +285,11 @@ export function kvClear() {
 }
 
 export function kvSetMany(entries) {
-  const insert = getStmt("INSERT OR REPLACE INTO kv (key, value) VALUES (?, ?)");
-  const runInTransaction = db.transaction(() => {
+  dbTransaction(() => {
     for (const entry of entries) {
-      insert.run(entry.key, entry.value);
+      dbRun("INSERT OR REPLACE INTO kv (key, value) VALUES (?, ?)", entry.key, entry.value);
     }
   });
-  runInTransaction();
   scheduleFlush();
 }
 
