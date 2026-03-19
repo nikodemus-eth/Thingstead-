@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { buildNewActProject, ACT_PLAN_ID } from "./index.js";
 import { loadPlanDefinition, getRegisteredPlanIds } from "../loader.js";
+import { createLocalFirstRoutingAgentSeed } from "./seeds/local-first-routing-agent.seed.js";
+import { runActPhaseChecks } from "../../kernel/actGateChecks.js";
 
 describe("ACT plan", () => {
   it("is registered in loader", () => {
@@ -50,6 +52,14 @@ describe("ACT plan", () => {
     const project = buildNewActProject("Test", "d1");
     for (const phase of project.phases) {
       expect(phase.code).toMatch(/^T\d$/);
+    }
+  });
+
+  it("seed project passes all gate checks", () => {
+    const project = createLocalFirstRoutingAgentSeed();
+    for (const phase of project.phases) {
+      const errors = runActPhaseChecks(phase, project);
+      expect(errors, `Phase T${phase.id} failed: ${errors.join("; ")}`).toEqual([]);
     }
   });
 });
