@@ -11,7 +11,8 @@
           "isGateBlocking": true,
           "status": "not-started",
           "rationale": "",
-          "notes": ""
+          "notes": "",
+          "rationale_policy": { "required": true, "min_length": 50, "required_for_gate_blocking": true, "quality_mode": "strict" }
         },
         {
           "id": "a68c1f1e-31aa-479e-ba48-7201eca0131b",
@@ -20,7 +21,8 @@
           "isGateBlocking": true,
           "status": "not-started",
           "rationale": "",
-          "notes": ""
+          "notes": "",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "id": "5b4c85e7-9b69-4a48-ab5a-a678ef8102f4",
@@ -29,7 +31,8 @@
           "isGateBlocking": true,
           "status": "not-started",
           "rationale": "",
-          "notes": ""
+          "notes": "",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "id": "93050a32-6b13-466d-9f42-489732d47b82",
@@ -38,7 +41,8 @@
           "isGateBlocking": true,
           "status": "not-started",
           "rationale": "",
-          "notes": ""
+          "notes": "",
+          "rationale_policy": { "required": true, "min_length": 50, "required_for_gate_blocking": true, "quality_mode": "strict" }
         },
         {
           "id": "262b81aa-1635-4a6c-8597-dedaa08336a1",
@@ -47,7 +51,8 @@
           "isGateBlocking": false,
           "status": "not-started",
           "rationale": "",
-          "notes": ""
+          "notes": "",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "id": "95a49426-f7d8-4959-9d76-4c088c9b4ea0",
@@ -56,7 +61,8 @@
           "isGateBlocking": false,
           "status": "not-started",
           "rationale": "",
-          "notes": ""
+          "notes": "",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "id": "985721d1-83dd-4826-b654-9e46bdde719b",
@@ -116,7 +122,8 @@
           "isGateBlocking": true,
           "status": "not-started",
           "rationale": "",
-          "notes": ""
+          "notes": "",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "id": "8565d711-9ef2-404c-b780-6c43716d0888",
@@ -125,7 +132,8 @@
           "isGateBlocking": true,
           "status": "not-started",
           "rationale": "",
-          "notes": ""
+          "notes": "",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "id": "b5b634ff-4131-495a-ad19-3950b87434b8",
@@ -134,7 +142,8 @@
           "isGateBlocking": true,
           "status": "not-started",
           "rationale": "",
-          "notes": ""
+          "notes": "",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "id": "11babe9a-3adc-4743-a5eb-8de05a1fd039",
@@ -143,7 +152,8 @@
           "isGateBlocking": true,
           "status": "not-started",
           "rationale": "",
-          "notes": ""
+          "notes": "",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "id": "9d189a54-59c3-496d-a4b3-754955585a91",
@@ -152,7 +162,8 @@
           "isGateBlocking": false,
           "status": "not-started",
           "rationale": "",
-          "notes": ""
+          "notes": "",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "id": "2408e7f5-2258-4be3-baca-a7fe3ffdbe41",
@@ -161,7 +172,8 @@
           "isGateBlocking": false,
           "status": "not-started",
           "rationale": "",
-          "notes": ""
+          "notes": "",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "id": "b3144a7f-24fd-4d1c-89e6-217d2fbd459e",
@@ -185,7 +197,8 @@
           "isGateBlocking": true,
           "status": "not-started",
           "rationale": "",
-          "notes": ""
+          "notes": "",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "id": "b487db20-e3d7-4e2d-95c9-856dcd8787a8",
@@ -194,7 +207,8 @@
           "isGateBlocking": true,
           "status": "not-started",
           "rationale": "",
-          "notes": ""
+          "notes": "",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "id": "598154d6-b0ee-4d73-95e7-f7ac6424e97b",
@@ -203,7 +217,8 @@
           "isGateBlocking": true,
           "status": "not-started",
           "rationale": "",
-          "notes": ""
+          "notes": "",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "id": "2ea61df9-9bed-488c-a527-771b824c337c",
@@ -212,7 +227,8 @@
           "isGateBlocking": true,
           "status": "not-started",
           "rationale": "",
-          "notes": ""
+          "notes": "",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "id": "6858f8e2-0607-4c1b-b3ce-8994179ab001",
@@ -221,7 +237,8 @@
           "isGateBlocking": false,
           "status": "not-started",
           "rationale": "",
-          "notes": ""
+          "notes": "",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "id": "9685bc98-6881-44aa-b8fb-5583c8d07cba",
@@ -230,7 +247,8 @@
           "isGateBlocking": false,
           "status": "not-started",
           "rationale": "",
-          "notes": ""
+          "notes": "",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "id": "8e359062-96e1-4934-b641-bb288b6c9a94",
@@ -254,7 +272,8 @@
           "isGateBlocking": true,
           "status": "not-started",
           "rationale": "",
-          "notes": ""
+          "notes": "",
+          "rationale_policy": { "required": true, "min_length": 50, "required_for_gate_blocking": true, "quality_mode": "strict" }
         },
         {
           "id": "a5ef1348-330c-47c9-8262-594aa4c3f252",
@@ -263,7 +282,8 @@
           "isGateBlocking": true,
           "status": "not-started",
           "rationale": "",
-          "notes": ""
+          "notes": "",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "id": "f8170c0c-f5c0-4564-a6b4-5024cddb94b7",
@@ -272,7 +292,8 @@
           "isGateBlocking": true,
           "status": "not-started",
           "rationale": "",
-          "notes": ""
+          "notes": "",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "id": "5f508d8c-2edd-4421-8400-af54430c6718",
@@ -281,7 +302,8 @@
           "isGateBlocking": true,
           "status": "not-started",
           "rationale": "",
-          "notes": ""
+          "notes": "",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "id": "e4a0c8d9-cd5c-482b-9efe-31bee52b3d4d",
@@ -290,7 +312,8 @@
           "isGateBlocking": false,
           "status": "not-started",
           "rationale": "",
-          "notes": ""
+          "notes": "",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "id": "eeefe027-6b63-431b-a99e-8f9c304da63a",
@@ -299,7 +322,8 @@
           "isGateBlocking": false,
           "status": "not-started",
           "rationale": "",
-          "notes": ""
+          "notes": "",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "id": "1c77d5ba-f3c3-48b9-b8b9-31a4395637d3",
@@ -323,7 +347,8 @@
           "isGateBlocking": true,
           "status": "not-started",
           "rationale": "",
-          "notes": ""
+          "notes": "",
+          "rationale_policy": { "required": true, "min_length": 50, "required_for_gate_blocking": true, "quality_mode": "strict" }
         },
         {
           "id": "3c7a5898-ad69-47c9-b225-e84b479043a3",
@@ -332,7 +357,8 @@
           "isGateBlocking": true,
           "status": "not-started",
           "rationale": "",
-          "notes": ""
+          "notes": "",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "id": "dc2f5d3c-425b-42cb-aedc-87a03a0914ef",
@@ -341,7 +367,8 @@
           "isGateBlocking": true,
           "status": "not-started",
           "rationale": "",
-          "notes": ""
+          "notes": "",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "id": "0fdca37a-fe94-4d76-8c43-9e90d2b17843",
@@ -350,7 +377,8 @@
           "isGateBlocking": true,
           "status": "not-started",
           "rationale": "",
-          "notes": ""
+          "notes": "",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "id": "88ae6bf1-270b-423b-b47b-144cca1ec2cf",
@@ -359,7 +387,8 @@
           "isGateBlocking": false,
           "status": "not-started",
           "rationale": "",
-          "notes": ""
+          "notes": "",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "id": "0a12aba7-5bb2-4e7d-9a31-59e939cfe3ad",
@@ -368,7 +397,8 @@
           "isGateBlocking": false,
           "status": "not-started",
           "rationale": "",
-          "notes": ""
+          "notes": "",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "id": "8a6b40bb-8e87-4d22-87f4-0d063c43c8da",
@@ -392,7 +422,8 @@
           "isGateBlocking": true,
           "status": "not-started",
           "rationale": "",
-          "notes": ""
+          "notes": "",
+          "rationale_policy": { "required": true, "min_length": 50, "required_for_gate_blocking": true, "quality_mode": "strict" }
         },
         {
           "id": "a5ed50d5-4145-429f-a2d7-97adce1d57e5",
@@ -401,7 +432,8 @@
           "isGateBlocking": true,
           "status": "not-started",
           "rationale": "",
-          "notes": ""
+          "notes": "",
+          "rationale_policy": { "required": true, "min_length": 50, "required_for_gate_blocking": true, "quality_mode": "strict" }
         },
         {
           "id": "d54c3f3a-9ef2-45d6-8264-9535e5bb29cc",
@@ -410,7 +442,8 @@
           "isGateBlocking": true,
           "status": "not-started",
           "rationale": "",
-          "notes": ""
+          "notes": "",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "id": "11db6061-1e1d-4f80-9227-d3b40e6c2a51",
@@ -419,7 +452,8 @@
           "isGateBlocking": true,
           "status": "not-started",
           "rationale": "",
-          "notes": ""
+          "notes": "",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "id": "36d9da90-3a89-49f4-8275-1affba02433a",
@@ -428,7 +462,8 @@
           "isGateBlocking": false,
           "status": "not-started",
           "rationale": "",
-          "notes": ""
+          "notes": "",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "id": "b2b2af5a-47dd-49fb-9476-326007bd6f2e",
@@ -437,7 +472,8 @@
           "isGateBlocking": false,
           "status": "not-started",
           "rationale": "",
-          "notes": ""
+          "notes": "",
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "id": "f70d4ae1-9394-4108-9597-c4efc2baed66",

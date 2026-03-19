@@ -10,19 +10,22 @@
           "name": "Gate Record — Initiation",
           "category": "core",
           "isGateBlocking": true,
-          "templateSlug": null
+          "templateSlug": null,
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "name": "Product Vision",
           "category": "core",
           "isGateBlocking": false,
-          "templateSlug": null
+          "templateSlug": null,
+          "rationale_policy": { "required": true, "min_length": 50, "required_for_gate_blocking": true, "quality_mode": "strict" }
         },
         {
           "name": "Funding Approval",
           "category": "core",
           "isGateBlocking": false,
-          "templateSlug": null
+          "templateSlug": null,
+          "rationale_policy": { "required": true, "min_length": 50, "required_for_gate_blocking": true, "quality_mode": "strict" }
         }
       ]
     },
@@ -37,25 +40,29 @@
           "name": "Gate Record — Sprint Planning",
           "category": "core",
           "isGateBlocking": true,
-          "templateSlug": null
+          "templateSlug": null,
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "name": "Sprint Goal",
           "category": "core",
           "isGateBlocking": false,
-          "templateSlug": null
+          "templateSlug": null,
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "name": "Sprint Backlog",
           "category": "core",
           "isGateBlocking": false,
-          "templateSlug": null
+          "templateSlug": null,
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "name": "Definition of Done",
           "category": "conditional",
           "isGateBlocking": false,
-          "templateSlug": null
+          "templateSlug": null,
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         }
       ]
     },
@@ -70,38 +77,32 @@
           "name": "Gate Record — Sprint Execution",
           "category": "core",
           "isGateBlocking": true,
-          "templateSlug": null
+          "templateSlug": null,
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "name": "Sprint Goal",
           "category": "core",
           "isGateBlocking": false,
-          "templateSlug": null
+          "templateSlug": null,
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "name": "Sprint Backlog",
           "category": "core",
           "isGateBlocking": false,
-          "templateSlug": null
+          "templateSlug": null,
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "name": "Test Coverage Report",
           "category": "conditional",
           "isGateBlocking": false,
-          "templateSlug": null
+          "templateSlug": null,
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
-        {
-          "name": "Demo Evidence",
-          "category": "supplemental",
-          "isGateBlocking": false,
-          "templateSlug": null
-        },
-        {
-          "name": "Retrospective Summary",
-          "category": "supplemental",
-          "isGateBlocking": false,
-          "templateSlug": null
-        }
+        { "name": "Demo Evidence", "category": "supplemental", "isGateBlocking": false, "templateSlug": null },
+        { "name": "Retrospective Summary", "category": "supplemental", "isGateBlocking": false, "templateSlug": null }
       ]
     },
     {
@@ -115,38 +116,32 @@
           "name": "Gate Record — Sprint Review",
           "category": "core",
           "isGateBlocking": true,
-          "templateSlug": null
+          "templateSlug": null,
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "name": "Sprint Goal",
           "category": "core",
           "isGateBlocking": false,
-          "templateSlug": null
+          "templateSlug": null,
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "name": "Sprint Backlog",
           "category": "core",
           "isGateBlocking": false,
-          "templateSlug": null
+          "templateSlug": null,
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "name": "Test Coverage Report",
           "category": "conditional",
           "isGateBlocking": false,
-          "templateSlug": null
+          "templateSlug": null,
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
-        {
-          "name": "Demo Evidence",
-          "category": "supplemental",
-          "isGateBlocking": false,
-          "templateSlug": null
-        },
-        {
-          "name": "Retrospective Summary",
-          "category": "supplemental",
-          "isGateBlocking": false,
-          "templateSlug": null
-        }
+        { "name": "Demo Evidence", "category": "supplemental", "isGateBlocking": false, "templateSlug": null },
+        { "name": "Retrospective Summary", "category": "supplemental", "isGateBlocking": false, "templateSlug": null }
       ]
     },
     {
@@ -159,25 +154,29 @@
           "name": "Gate Record — Release Gate",
           "category": "core",
           "isGateBlocking": true,
-          "templateSlug": null
+          "templateSlug": null,
+          "rationale_policy": { "required": true, "min_length": 50, "required_for_gate_blocking": true, "quality_mode": "strict" }
         },
         {
           "name": "Increment Review",
           "category": "core",
           "isGateBlocking": false,
-          "templateSlug": null
+          "templateSlug": null,
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "name": "Compliance Snapshot",
           "category": "conditional",
           "isGateBlocking": false,
-          "templateSlug": null
+          "templateSlug": null,
+          "rationale_policy": { "required": true, "min_length": 50, "required_for_gate_blocking": true, "quality_mode": "strict" }
         },
         {
           "name": "Risk Delta Report",
           "category": "conditional",
           "isGateBlocking": false,
-          "templateSlug": null
+          "templateSlug": null,
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         }
       ]
     },
@@ -191,25 +190,29 @@
           "name": "Gate Record — Deployment",
           "category": "core",
           "isGateBlocking": true,
-          "templateSlug": null
+          "templateSlug": null,
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "name": "Deployment Checklist",
           "category": "core",
           "isGateBlocking": false,
-          "templateSlug": null
+          "templateSlug": null,
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "name": "Production Readiness Review",
           "category": "core",
           "isGateBlocking": false,
-          "templateSlug": null
+          "templateSlug": null,
+          "rationale_policy": { "required": true, "min_length": 50, "required_for_gate_blocking": true, "quality_mode": "strict" }
         },
         {
           "name": "Rollback Strategy",
           "category": "conditional",
           "isGateBlocking": false,
-          "templateSlug": null
+          "templateSlug": null,
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         }
       ]
     },
@@ -223,13 +226,15 @@
           "name": "Gate Record — Monitoring",
           "category": "core",
           "isGateBlocking": true,
-          "templateSlug": null
+          "templateSlug": null,
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "name": "Continuous Monitoring Plan",
           "category": "core",
           "isGateBlocking": false,
-          "templateSlug": null
+          "templateSlug": null,
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         }
       ]
     },
@@ -243,13 +248,15 @@
           "name": "Gate Record — Closure",
           "category": "core",
           "isGateBlocking": true,
-          "templateSlug": null
+          "templateSlug": null,
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         },
         {
           "name": "Release Retrospective",
           "category": "core",
           "isGateBlocking": false,
-          "templateSlug": null
+          "templateSlug": null,
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
         }
       ]
     }

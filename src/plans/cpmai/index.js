@@ -65,6 +65,7 @@ export function buildNewCpmaiProject(name, deviceId, governanceMode = "team") {
         comments: [],
         lastModified: now,
         waiver: null,
+        ...(artifact.rationale_policy ? { rationale_policy: artifact.rationale_policy } : {}),
       })),
     })),
   };
