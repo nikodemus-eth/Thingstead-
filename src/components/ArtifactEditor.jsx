@@ -206,9 +206,9 @@ export default function ArtifactEditor({
               <thead>
                 <tr>
                   {(field.columns || []).map((column) => (
-                    <th key={column.name}>{column.name}</th>
+                    <th key={column.name} scope="col">{column.name}</th>
                   ))}
-                  <th>Actions</th>
+                  <th scope="col">Actions</th>
                 </tr>
               </thead>
               <tbody>

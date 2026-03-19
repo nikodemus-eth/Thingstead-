@@ -185,6 +185,9 @@ export default function Dashboard() {
               key={item.i}
               className={styles.widgetCard}
               data-widget-id={item.i}
+              tabIndex={0}
+              role="region"
+              aria-label={widget.title}
               /*
                 react-grid-layout positions items via CSS transforms during drag and layout.
                 Avoid motion-driven transforms (e.g. y) here, or dragging can appear "stuck"
@@ -203,6 +206,7 @@ export default function Dashboard() {
                   type="button"
                   className={styles.widgetSettings}
                   onClick={() => toggleWidget(item.i)}
+                  aria-label={`Hide ${widget.title} widget`}
                 >
                   <GlyphIcon name="remove" size={12} />
                 </button>

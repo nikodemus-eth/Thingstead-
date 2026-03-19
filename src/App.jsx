@@ -120,6 +120,17 @@ function AppSession({ state, autoSave, dispatch }) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [canUndo, canRedo, dispatch]);
 
+  useEffect(() => {
+    const projectName = state.currentProject?.name;
+    if (currentView === "dashboard") {
+      document.title = "Dashboard — Thingstead";
+    } else if (projectName) {
+      document.title = `${projectName} — Thingstead`;
+    } else {
+      document.title = "Thingstead";
+    }
+  }, [currentView, state.currentProject?.name]);
+
   const prefersReducedMotion = useReducedMotion();
 
   const fadeUp = prefersReducedMotion

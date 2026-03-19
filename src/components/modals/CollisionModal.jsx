@@ -14,10 +14,11 @@ export default function CollisionModal({ onResolve }) {
         ref={modalRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Import collision"
+        aria-labelledby="collision-modal-title"
+        aria-describedby="collision-modal-desc"
       >
-        <div className={styles.modalTitle}>Import Collision</div>
-        <div className={styles.modalBody}>
+        <div className={styles.modalTitle} id="collision-modal-title">Import Collision</div>
+        <div className={styles.modalBody} id="collision-modal-desc">
           A project with this ID already exists. Choose how to proceed.
         </div>
         <div className={styles.modalActions}>

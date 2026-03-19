@@ -51,7 +51,7 @@ export default function ProjectList() {
 
   useEffect(() => {
     if (!notice) return;
-    const timeoutMs = notice.type === "error" ? 6500 : 2500;
+    const timeoutMs = notice.type === "error" ? 6500 : 8000;
     const t = window.setTimeout(() => setNotice(null), timeoutMs);
     return () => window.clearTimeout(t);
   }, [notice]);
@@ -383,6 +383,15 @@ export default function ProjectList() {
         }
       >
         {notice?.message ?? ""}
+        {notice && (
+          <button
+            onClick={() => setNotice(null)}
+            aria-label="Dismiss notice"
+            style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", marginLeft: "0.5rem" }}
+          >
+            ×
+          </button>
+        )}
       </div>
 
       {projectList.length === 0 ? (

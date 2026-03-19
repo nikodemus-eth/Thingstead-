@@ -1,4 +1,5 @@
 import "@testing-library/jest-dom/vitest";
+import "vitest-axe/extend-expect";
 import { vi, beforeAll, beforeEach } from "vitest";
 import { initDb, resetDb } from "../utils/sqliteDb.js";
 

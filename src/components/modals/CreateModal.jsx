@@ -18,10 +18,11 @@ export default function CreateModal({ createModal, setCreateModal, onSubmitName,
           ref={modalRef}
           role="dialog"
           aria-modal="true"
-          aria-label="New project"
+          aria-labelledby="create-modal-title"
+          aria-describedby="create-modal-desc"
         >
-          <div className={styles.modalTitle}>New Project</div>
-          <div className={styles.modalBody}>
+          <div className={styles.modalTitle} id="create-modal-title">New Project</div>
+          <div className={styles.modalBody} id="create-modal-desc">
             <label htmlFor="create-project-name">Project name</label>
             <input
               id="create-project-name"
@@ -68,10 +69,11 @@ export default function CreateModal({ createModal, setCreateModal, onSubmitName,
           ref={modalRef}
           role="dialog"
           aria-modal="true"
-          aria-label="Choose plan"
+          aria-labelledby="create-plan-modal-title"
+          aria-describedby="create-plan-modal-desc"
         >
-          <div className={styles.modalTitle}>Choose a Plan</div>
-          <div className={styles.modalBody}>
+          <div className={styles.modalTitle} id="create-plan-modal-title">Choose a Plan</div>
+          <div className={styles.modalBody} id="create-plan-modal-desc">
             Select a governance lifecycle for <strong>{createModal.name}</strong>.
           </div>
           <div className={styles.planCards}>
@@ -119,10 +121,11 @@ export default function CreateModal({ createModal, setCreateModal, onSubmitName,
           ref={modalRef}
           role="dialog"
           aria-modal="true"
-          aria-label="Choose governance mode"
+          aria-labelledby="create-gov-modal-title"
+          aria-describedby="create-gov-modal-desc"
         >
-          <div className={styles.modalTitle}>Governance Mode</div>
-          <div className={styles.modalBody}>
+          <div className={styles.modalTitle} id="create-gov-modal-title">Governance Mode</div>
+          <div className={styles.modalBody} id="create-gov-modal-desc">
             Choose a governance mode for <strong>{createModal.name}</strong>.
           </div>
           <div className={styles.modalActions}>

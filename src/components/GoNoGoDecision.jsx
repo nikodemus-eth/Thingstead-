@@ -108,16 +108,19 @@ export default function GoNoGoDecision({ phase, governanceMode = "team", onDecis
         </div>
       )}
       {error && <div className={styles.error}>{error}</div>}
-      <div className={styles.actions}>
-        <button type="button" onClick={() => handleDecision("go")}>
-          <GlyphIcon name="check" size={12} />
-          Go
-        </button>
-        <button type="button" onClick={() => handleDecision("no-go")}>
-          <GlyphIcon name="x" size={12} />
-          No-Go
-        </button>
-      </div>
+      <fieldset className="a11y-group">
+        <legend>Gate Decision</legend>
+        <div className={styles.actions}>
+          <button type="button" onClick={() => handleDecision("go")}>
+            <GlyphIcon name="check" size={12} />
+            Go
+          </button>
+          <button type="button" onClick={() => handleDecision("no-go")}>
+            <GlyphIcon name="x" size={12} />
+            No-Go
+          </button>
+        </div>
+      </fieldset>
     </div>
   );
 }

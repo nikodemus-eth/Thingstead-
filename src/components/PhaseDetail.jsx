@@ -59,6 +59,8 @@ export default function PhaseDetail({ currentPhaseId, highlightedArtifactId }) {
 
   return (
     <Motion.section
+      id="phase-panel"
+      role="tabpanel"
       className={styles.container}
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}

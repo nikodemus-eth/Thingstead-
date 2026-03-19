@@ -109,6 +109,7 @@ export default function PhaseNav({ currentPhaseId, onSelectPhase }) {
               type="button"
               role="tab"
               aria-selected={isActive}
+              aria-controls="phase-panel"
               data-phase-id={phase.id}
               tabIndex={isActive ? 0 : -1}
               onClick={() => onSelectPhase(phase.id)}

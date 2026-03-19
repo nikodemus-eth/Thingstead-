@@ -14,13 +14,14 @@ export default function ConflictModal({ projectName, onResolve }) {
         ref={modalRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Sync conflict"
+        aria-labelledby="conflict-modal-title"
+        aria-describedby="conflict-modal-desc"
       >
-        <div className={styles.modalTitle}>
+        <div className={styles.modalTitle} id="conflict-modal-title">
           <GlyphIcon name="conflict" size={14} />
           Sync Conflict
         </div>
-        <div className={styles.modalBody}>
+        <div className={styles.modalBody} id="conflict-modal-desc">
           The project &ldquo;{projectName}&rdquo; was modified on another device since your last sync.
           Choose how to proceed.
         </div>

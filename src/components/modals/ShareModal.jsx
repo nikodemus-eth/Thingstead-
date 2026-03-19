@@ -53,6 +53,7 @@ export default function ShareModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="share-project-title"
+        aria-describedby="share-modal-desc"
         tabIndex={-1}
         onKeyDown={(e) => {
           if (e.key !== "Escape" && e.key !== "Esc") return;
@@ -64,7 +65,7 @@ export default function ShareModal({
         <div className={styles.modalTitle} id="share-project-title">
           Share Project
         </div>
-        <div className={styles.modalBody}>
+        <div className={styles.modalBody} id="share-modal-desc">
           Exports a portable JSON bundle. No cloud sync.
           {shareModal.status === "loading" && (
             <div style={{ marginTop: 10, opacity: 0.9 }}>Preparing export…</div>

@@ -33,34 +33,37 @@ export default function WaiverPanel({ artifact, actorId, onWaiverChange }) {
       <label className={styles.templateLabel}>
         <GlyphIcon name="waiver" size={14} /> Waiver
       </label>
-      <label className={styles.checkItem}>
-        <input
-          type="checkbox"
-          checked={waived}
-          onChange={(e) => {
-            setWaived(e.target.checked);
-            if (!e.target.checked) setRationale("");
-            if (error) setError("");
-          }}
-          aria-label="Waive this artifact"
-        />
-        Waive this artifact (explicitly)
-      </label>
-      {waived && (
-        <>
-          <label htmlFor="waiver-rationale">Waiver rationale (20+ chars)</label>
-          <textarea
-            id="waiver-rationale"
-            aria-label="Waiver rationale"
-            value={rationale}
-            onChange={(e) => setRationale(e.target.value)}
+      <fieldset className="a11y-group">
+        <legend>Waiver</legend>
+        <label className={styles.checkItem}>
+          <input
+            type="checkbox"
+            checked={waived}
+            onChange={(e) => {
+              setWaived(e.target.checked);
+              if (!e.target.checked) setRationale("");
+              if (error) setError("");
+            }}
+            aria-label="Waive this artifact"
           />
-        </>
-      )}
-      {error && <div className={styles.validationError}>{error}</div>}
-      <button type="button" className={styles.tableAdd} onClick={apply}>
-        {waived ? "Apply Waiver" : "Remove Waiver"}
-      </button>
+          Waive this artifact (explicitly)
+        </label>
+        {waived && (
+          <>
+            <label htmlFor="waiver-rationale">Waiver rationale (20+ chars)</label>
+            <textarea
+              id="waiver-rationale"
+              aria-label="Waiver rationale"
+              value={rationale}
+              onChange={(e) => setRationale(e.target.value)}
+            />
+          </>
+        )}
+        {error && <div className={styles.validationError}>{error}</div>}
+        <button type="button" className={styles.tableAdd} onClick={apply}>
+          {waived ? "Apply Waiver" : "Remove Waiver"}
+        </button>
+      </fieldset>
     </div>
   );
 }

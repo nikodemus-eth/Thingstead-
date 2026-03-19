@@ -121,19 +121,20 @@ export default function Search({ onSelectResult }) {
           type="text"
           className={styles.input}
           placeholder="Search artifacts, phases, notes, rationale…"
+          aria-label="Search project content"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
         {query && (
-          <button type="button" className={styles.clearButton} onClick={handleClear}>
+          <button type="button" className={styles.clearButton} onClick={handleClear} aria-label="Clear search">
             ×
           </button>
         )}
       </div>
 
       {debouncedQuery && (
-        <div className={styles.panel}>
-          <div className={styles.resultCount}>{totalMatches} results found</div>
+        <div className={styles.panel} aria-live="polite" aria-atomic="true">
+          <div role="status" aria-live="polite" className={styles.resultCount}>{totalMatches} results found</div>
           {totalMatches === 0 ? (
             <div className={styles.empty}>No results found</div>
           ) : (

@@ -27,7 +27,14 @@ export default function PhaseStatus({ project }) {
               </div>
               <div className={styles.progressMeta}>{depth}</div>
             </div>
-            <div className={styles.progressTrack}>
+            <div
+              className={styles.progressTrack}
+              role="progressbar"
+              aria-valuenow={percent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label={`Phase ${phase.id} completion`}
+            >
               <div
                 className={styles.progressFill}
                 style={{ width: `${percent}%` }}

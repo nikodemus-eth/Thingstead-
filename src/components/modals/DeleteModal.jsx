@@ -14,10 +14,11 @@ export default function DeleteModal({ onConfirm, onCancel }) {
         ref={modalRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Delete project"
+        aria-labelledby="delete-modal-title"
+        aria-describedby="delete-modal-desc"
       >
-        <div className={styles.modalTitle}>Delete Project</div>
-        <div className={styles.modalBody}>
+        <div className={styles.modalTitle} id="delete-modal-title">Delete Project</div>
+        <div className={styles.modalBody} id="delete-modal-desc">
           Delete this project? This cannot be undone.
         </div>
         <div className={styles.modalActions}>

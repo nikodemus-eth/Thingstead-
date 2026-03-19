@@ -102,36 +102,39 @@ export default function TemplateFields({
             </select>
           )}
           {field.type === "checklist" && (
-            <div className={styles.checklist}>
-              {(field.items || []).map((item) => {
-                const label = typeof item === "string" ? item : item?.label || "";
-                const checked = Array.isArray(templateData[field.fieldId])
-                  ? templateData[field.fieldId].includes(label)
-                  : false;
-                return (
-                  <label key={label} className={styles.checkItem}>
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={(event) =>
-                        toggleChecklistItem(field.fieldId, label, event.target.checked)
-                      }
-                    />
-                    {label}
-                  </label>
-                );
-              })}
-            </div>
+            <fieldset className="a11y-group">
+              <legend>{field.label || field.name}</legend>
+              <div className={styles.checklist}>
+                {(field.items || []).map((item) => {
+                  const label = typeof item === "string" ? item : item?.label || "";
+                  const checked = Array.isArray(templateData[field.fieldId])
+                    ? templateData[field.fieldId].includes(label)
+                    : false;
+                  return (
+                    <label key={label} className={styles.checkItem}>
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={(event) =>
+                          toggleChecklistItem(field.fieldId, label, event.target.checked)
+                        }
+                      />
+                      {label}
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
           )}
           {field.type === "table" && (
             <div className={styles.tableWrap}>
-              <table className={styles.tableField}>
+              <table className={styles.tableField} aria-label={`${field.label || field.name} data`}>
                 <thead>
                   <tr>
                     {(field.columns || []).map((column) => (
-                      <th key={column.name}>{column.name}</th>
+                      <th key={column.name} scope="col">{column.name}</th>
                     ))}
-                    <th>Actions</th>
+                    <th scope="col">Actions</th>
                   </tr>
                 </thead>
                 <tbody>

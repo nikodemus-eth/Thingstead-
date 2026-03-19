@@ -25,16 +25,18 @@ export default function KeyboardHelpModal({ onClose }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="kbd-help-title"
+        aria-describedby="kbd-help-desc"
       >
         <div className={styles.modalTitle} id="kbd-help-title">
           Keyboard Shortcuts
         </div>
-        <div className={styles.modalBody}>
+        <div className={styles.modalBody} id="kbd-help-desc">
           <table className={helpStyles.table}>
+            <caption className="sr-only">Keyboard shortcuts</caption>
             <thead>
               <tr>
-                <th className={helpStyles.th}>Shortcut</th>
-                <th className={helpStyles.th}>Action</th>
+                <th className={helpStyles.th} scope="col">Shortcut</th>
+                <th className={helpStyles.th} scope="col">Action</th>
               </tr>
             </thead>
             <tbody>

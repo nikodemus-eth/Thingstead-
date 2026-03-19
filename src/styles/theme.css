@@ -25,7 +25,7 @@
   --ts-focus-ring: #e8e5dc;
 
   /* Disabled (>= 3:1 contrast for text on disabled surface). */
-  --ts-disabled-text: #9a9a9a;
+  --ts-disabled-text: #b0b0b0;
   --ts-disabled-bg: #1a1a1a;
   --ts-disabled-border: var(--ts-border);
 

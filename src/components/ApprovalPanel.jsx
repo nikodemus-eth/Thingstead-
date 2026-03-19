@@ -62,12 +62,13 @@ export default function ApprovalPanel({ approvals, onUpdateApprovals }) {
         </span>
       </div>
       <table className={styles.table}>
+        <caption className="sr-only">Approval signatures</caption>
         <thead>
           <tr>
-            <th>Role</th>
-            <th>Signer</th>
-            <th>Date</th>
-            <th>Action</th>
+            <th scope="col">Role</th>
+            <th scope="col">Signer</th>
+            <th scope="col">Date</th>
+            <th scope="col">Action</th>
           </tr>
         </thead>
         <tbody>

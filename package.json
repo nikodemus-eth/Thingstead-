@@ -44,12 +44,14 @@
     "@vitejs/plugin-react": "^5.1.1",
     "better-sqlite3": "^12.8.0",
     "eslint": "^9.39.1",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.24",
     "globals": "^16.5.0",
     "jsdom": "^28.0.0",
     "vite": "npm:rolldown-vite@7.2.5",
-    "vitest": "^4.0.18"
+    "vitest": "^4.0.18",
+    "vitest-axe": "^0.1.0"
   },
   "overrides": {
     "vite": "npm:rolldown-vite@7.2.5",
