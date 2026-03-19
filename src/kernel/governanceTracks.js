@@ -15,6 +15,7 @@ export const GovernanceTrack = Object.freeze({
   PMI_WATERFALL: "PMI_WATERFALL",
   PMI_AGILE: "PMI_AGILE",
   AGENT_AUTOMATION: "AGENT_AUTOMATION",
+  AGENT_CONTROL: "AGENT_CONTROL",
 });
 
 // Gate progression modes — how phases relate to each other.

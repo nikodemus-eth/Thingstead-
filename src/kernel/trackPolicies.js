@@ -93,6 +93,33 @@ const TRACK_CONFIGS = Object.freeze({
       }),
     }),
   }),
+
+  [GovernanceTrack.AGENT_CONTROL]: Object.freeze({
+    gateMode: GateMode.SEQUENTIAL,
+    changeControlMode: ChangeControlMode.FORMAL_CCB,
+    baselineLocking: false,
+    gateEnforcementLevel: GateEnforcementLevel.STRICT,
+    iterativePhaseIds: null,
+    policyOverrides: Object.freeze({
+      gate: Object.freeze({ allow_no_go_continue: false }),
+      waiver: Object.freeze({
+        friction: Object.freeze({
+          supplemental: Object.freeze({ rationale_min_length: 20 }),
+          conditional: Object.freeze({ rationale_min_length: 40 }),
+          core: Object.freeze({ rationale_min_length: 80 }),
+        }),
+      }),
+      act: Object.freeze({
+        pattern_type: "agent_control",
+        require_authority_model: true,
+        require_policy_pack: true,
+        require_adversarial_tests: true,
+        require_runtime_integrity: true,
+        require_local_first_policy: true,
+        prod_requires_human_attestation: true,
+      }),
+    }),
+  }),
 });
 
 // ---------------------------------------------------------------------------

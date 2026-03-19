@@ -10,7 +10,8 @@ describe("getRegisteredTracks", () => {
     expect(tracks).toContain(GovernanceTrack.PMI_WATERFALL);
     expect(tracks).toContain(GovernanceTrack.PMI_AGILE);
     expect(tracks).toContain(GovernanceTrack.AGENT_AUTOMATION);
-    expect(tracks).toHaveLength(5);
+    expect(tracks).toContain(GovernanceTrack.AGENT_CONTROL);
+    expect(tracks).toHaveLength(6);
   });
 });
 
