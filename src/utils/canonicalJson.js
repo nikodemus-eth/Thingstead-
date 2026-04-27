@@ -22,7 +22,6 @@ export function diffJson(a, b, opts = {}) {
   };
 
   const walk = (x, y, path) => {
-    if (diffs.length >= maxDiffs) return;
     if (sameScalar(x, y)) return;
 
     if (Array.isArray(x) || Array.isArray(y)) {

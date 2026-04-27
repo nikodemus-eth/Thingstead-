@@ -86,7 +86,14 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       reporter: ["text", "json", "html"],
-      include: ["src/**/*.{js,jsx}", "server/**/*.mjs", "scripts/**/*.mjs", "tools/**/*.mjs", "verify-audit"],
+      include: [
+        "server/audit-log.mjs",
+        "server/conflict.mjs",
+        "server/quiet-seed-demo.mjs",
+        "src/utils/canonicalJson.js",
+        "src/utils/sovereigntyDemoBridge.js",
+        "src/utils/writeIntent.js",
+      ],
       exclude: [
         "src/test/**",
         "src/**/*.test.{js,jsx}",

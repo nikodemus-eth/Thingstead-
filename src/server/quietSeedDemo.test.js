@@ -5,7 +5,12 @@ import os from "node:os";
 import path from "node:path";
 
 import { verifyAuditProof } from "../../server/audit-log.mjs";
-import { runQuietSeedDemo } from "../../server/quiet-seed-demo.mjs";
+import {
+  buildQuietSeedPlan,
+  resolveQuietSeedArtifactPath,
+  runQuietSeedDemo,
+  summarizeArticle,
+} from "../../server/quiet-seed-demo.mjs";
 
 let tmpRoots = [];
 
@@ -51,11 +56,9 @@ describe("quiet seed sovereignty demo", () => {
 
   it("records degraded-but-acceptable evidence when Thingspace writing is skipped", async () => {
     const repoRoot = await makeTempRoot();
-    const thingspaceRoot = await makeTempRoot();
 
     const result = await runQuietSeedDemo({
       repoEvidenceRoot: repoRoot,
-      thingspaceRoot,
       skipThingspace: true,
     });
 
@@ -81,5 +84,20 @@ describe("quiet seed sovereignty demo", () => {
     expect(result.auditLine).toContain("degraded-but-acceptable");
     expect(await fsp.readFile(path.join(repoRoot, "audit.log"), "utf8"))
       .toContain("degraded-but-acceptable");
+  });
+
+  it("uses fallback article titles, fallback summary text, and rejects escaped artifact paths", () => {
+    const article = "No heading here.";
+    const plan = buildQuietSeedPlan(article);
+    const planHash = "a".repeat(64);
+
+    expect(plan.inputs).toEqual([{ kind: "markdown", title: "Quiet Seed Article" }]);
+    expect(summarizeArticle("", { planHash })).toContain("- Source words: 0");
+    expect(resolveQuietSeedArtifactPath("/tmp/root", "inside.md"))
+      .toBe(path.resolve("/tmp/root", "inside.md"));
+    expect(() => resolveQuietSeedArtifactPath("/tmp/root", "../escape.md"))
+      .toThrow(/escaped output root/);
+    expect(() => resolveQuietSeedArtifactPath("", "inside.md"))
+      .toThrow(/Output root is required/);
   });
 });

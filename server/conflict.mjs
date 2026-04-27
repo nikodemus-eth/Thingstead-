@@ -42,7 +42,7 @@ export async function rebuildIndex(projectsDir) {
     try {
       const raw = await fsp.readFile(path.join(projectsDir, file), "utf8");
       const project = JSON.parse(raw);
-      if (!project || typeof project !== "object") continue;
+      if (!project || typeof project !== "object" || Array.isArray(project)) continue;
       projects[id] = {
         id: typeof project.id === "string" ? project.id : id,
         name: typeof project.name === "string" ? project.name : id,

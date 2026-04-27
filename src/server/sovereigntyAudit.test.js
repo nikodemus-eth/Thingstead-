@@ -50,6 +50,7 @@ describe("sovereignty audit proof helpers", () => {
         acceptability_tier: "accepted",
       },
     ]);
+    expect(parseAuditLog(null)).toEqual([]);
     expect(verifyAuditProof({ plan, signatureBundle: signed, auditLog })).toEqual({
       ok: true,
       planHash,
@@ -132,5 +133,62 @@ describe("sovereignty audit proof helpers", () => {
         auditLog: `2026-04-27T16:05:00.000Z | ${signed.plan_hash} |  | ${resultHash} | accepted\n`,
       })
     ).toThrow(/signer must be a non-empty pipe-safe string/);
+  });
+
+  it("canonicalizes nested values and rejects unsafe audit fields", () => {
+    expect(canonicalPlanBytes({ b: undefined, a: [2, { z: null, y: "yes" }] }))
+      .toBe('{"a":[2,{"y":"yes","z":null}],"b":undefined}');
+
+    expect(appendAuditEntry("first\n", "second")).toBe("first\nsecond\n");
+    expect(() =>
+      buildAuditEntry({
+        timestamp: "2026-04-27T16:05:00.000Z",
+        planHash: "not-hex",
+        signer: "quiet-seed-user@local",
+        resultHash: hashBytes("result markdown"),
+        acceptabilityTier: "accepted",
+      })
+    ).toThrow(/planHash must be a 64-character/);
+    expect(() =>
+      buildAuditEntry({
+        timestamp: "2026-04-27T16:05:00.000Z",
+        planHash: hashBytes("plan"),
+        signer: "bad|signer",
+        resultHash: hashBytes("result markdown"),
+        acceptabilityTier: "accepted",
+      })
+    ).toThrow(/signer must be a non-empty pipe-safe string/);
+  });
+
+  it("fails closed when the plan hash is right but the signature bytes are invalid", () => {
+    const signed = signPlan(plan, {
+      signer: "quiet-seed-user@local",
+      signedAt: "2026-04-27T16:00:00.000Z",
+    });
+    const auditLog = appendAuditEntry(
+      "",
+      buildAuditEntry({
+        timestamp: "2026-04-27T16:05:00.000Z",
+        planHash: signed.plan_hash,
+        signer: signed.signer,
+        resultHash: hashBytes("result markdown"),
+        acceptabilityTier: "accepted",
+      })
+    );
+
+    const result = verifyAuditProof({
+      plan,
+      signatureBundle: {
+        ...signed,
+        signature: `${signed.signature.slice(0, -1)}${signed.signature.endsWith("0") ? "1" : "0"}`,
+      },
+      auditLog,
+    });
+
+    expect(result).toEqual({
+      ok: false,
+      error: "SIGNATURE_INVALID",
+      planHash: signed.plan_hash,
+    });
   });
 });

@@ -10,6 +10,10 @@ describe("shouldAcceptWrite", () => {
     expect(shouldAcceptWrite(null, "2026-01-01T00:00:00.000Z")).toBe(true);
   });
 
+  it("accepts when incoming timestamp is missing", () => {
+    expect(shouldAcceptWrite("2026-01-01T00:00:00.000Z", null)).toBe(true);
+  });
+
   it("accepts when incoming is newer", () => {
     expect(shouldAcceptWrite(
       "2026-01-01T00:00:00.000Z",
@@ -66,6 +70,30 @@ describe("rebuildIndex", () => {
       await fsp.writeFile(path.join(tmpDir, "p1.json"), JSON.stringify(project), "utf8");
       const result = await rebuildIndex(tmpDir);
       expect(result.projects["p1"]).toMatchObject({ id: "p1", name: "My Project" });
+    } finally {
+      await fsp.rm(tmpDir, { recursive: true });
+    }
+  });
+
+  it("uses safe index fallbacks and skips non-object project payloads", async () => {
+    const tmpDir = await fsp.mkdtemp(path.join(os.tmpdir(), "ts-rebuild-test-"));
+    try {
+      await fsp.writeFile(path.join(tmpDir, "fallback.json"), JSON.stringify({
+        id: 12,
+        name: null,
+        lastModified: 123,
+        lastSavedFrom: "server",
+      }), "utf8");
+      await fsp.writeFile(path.join(tmpDir, "array.json"), "[]", "utf8");
+      const result = await rebuildIndex(tmpDir);
+      expect(result.projects).toEqual({
+        fallback: {
+          id: "fallback",
+          name: "fallback",
+          lastModified: null,
+          lastSavedFrom: "server",
+        },
+      });
     } finally {
       await fsp.rm(tmpDir, { recursive: true });
     }

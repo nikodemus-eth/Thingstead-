@@ -36,7 +36,7 @@ function normalizeOutputRoot(root) {
   return path.resolve(root);
 }
 
-function artifactPath(root, filename) {
+export function resolveQuietSeedArtifactPath(root, filename) {
   const outputRoot = normalizeOutputRoot(root);
   const target = path.resolve(outputRoot, filename);
   if (!target.startsWith(`${outputRoot}${path.sep}`)) {
@@ -93,7 +93,7 @@ export function summarizeArticle(article, { planHash }) {
 }
 
 async function writeArtifact(root, filename, content) {
-  const target = artifactPath(root, filename);
+  const target = resolveQuietSeedArtifactPath(root, filename);
   await fsp.mkdir(path.dirname(target), { recursive: true });
   await fsp.writeFile(target, content, "utf8");
   return target;

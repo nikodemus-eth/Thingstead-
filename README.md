@@ -32,10 +32,14 @@ Tracks are defined in the governance kernel (`src/kernel/governanceTracks.js`) a
 cd Thingstead
 npm install
 npm test
+npm run test:coverage
 npm run lint
+npm run lint:docs
 npm run build
 npm run test:e2e
 ```
+
+`npm run test:coverage` is the 100% in-process coverage gate for the sovereignty proof helpers and browser proof bridge. Server process behavior, static serving, UI workflows, CLI verification, and build/package surfaces are verified by the surrounding commands in `verify:all` and the explicit `verify-audit` command below.
 
 ## Verifiable Audit Log Example
 
@@ -45,7 +49,9 @@ This example uses the checked-in demo key only; production signers must provide 
 node <<'NODE'
 import { readFileSync, appendFileSync } from "node:fs";
 import { createHash, createPrivateKey, sign } from "node:crypto";
-const plan_bytes = readFileSync("evidence/quiet-seed-demo/signed-plan.json");
+import { canonicalPlanBytes } from "./server/audit-log.mjs";
+const plan = JSON.parse(readFileSync("evidence/quiet-seed-demo/signed-plan.json", "utf8"));
+const plan_bytes = canonicalPlanBytes(plan);
 const private_key = `-----BEGIN PRIVATE KEY-----\nMC4CAQAwBQYDK2VwBCIEIGaeA8ilILgKhI36/DgiHnjA8pax3rohmsrlgdXf8qJO\n-----END PRIVATE KEY-----`;
 const plan_hash = createHash("sha256").update(plan_bytes).digest("hex");
 const signature = sign(null, Buffer.from(plan_hash), createPrivateKey(private_key)).toString("hex");

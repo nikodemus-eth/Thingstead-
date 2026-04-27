@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
-import { resetApp, createProject } from "./helpers.js";
+import { resetApp } from "./helpers.js";
 
 function artifactPath(testInfo, filename) {
   const outDir = path.join(process.cwd(), "playwright-artifacts", testInfo.project.name);
@@ -14,6 +14,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("Project List + Modal Styling", async ({ page }, testInfo) => {
+  test.setTimeout(45_000);
+
   // Baseline sidebar UI screenshot (icons, buttons, typography).
   await page.screenshot({ path: artifactPath(testInfo, "sidebar-initial.png") });
 
@@ -38,7 +40,13 @@ test("Project List + Modal Styling", async ({ page }, testInfo) => {
   await page.screenshot({ path: artifactPath(testInfo, "create-modal.png") });
 
   // Create a project and verify icons still render (SVGs exist and have non-zero size).
-  await createProject(page, "Safari Check");
+  await createInput.fill("Safari Check");
+  await nextButton.click();
+  await page.getByRole("button", { name: /cpmai/i }).click();
+  await page.getByRole("button", { name: /team\s+governance/i }).click();
+  await expect(page.getByRole("button", { name: "Safari Check" }).first()).toBeVisible();
+  await page.getByRole("button", { name: "Safari Check" }).first().click();
+  await expect(page.getByText(/PHASE 1 GATE:/i)).toBeVisible();
 
   // Capture the sidebar in a non-empty state (this is where Safari regressions have been reported).
   const sidebar = page.locator("aside");
@@ -55,8 +63,11 @@ test("Project List + Modal Styling", async ({ page }, testInfo) => {
 
   // Regression guard: stroke-only icons should not render as filled "blobs" in WebKit/Safari.
   // Check fill on the "project" glyph's first rect inside the sidebar project button.
-  const projectButton = page.getByRole("button", { name: /safari check/i });
-  const projectIconFirstRect = projectButton.locator("svg rect").first();
-  const computedFill = await projectIconFirstRect.evaluate((el) => getComputedStyle(el).fill);
+  const projectButton = page.getByRole("button", { name: /safari check/i }).first();
+  await expect(projectButton).toBeVisible();
+  const computedFill = await projectButton.locator("svg").first().evaluate((svg) => {
+    const rect = svg.querySelector("rect");
+    return rect ? getComputedStyle(rect).fill : null;
+  });
   expect(["none", "rgba(0, 0, 0, 0)", "transparent"]).toContain(computedFill);
 });

@@ -274,3 +274,15 @@
 ### Browser Verification on iCloud Checkouts Needs Native-Optional Fallbacks
 - Playwright's optional `fsevents` load can block in iCloud-backed `node_modules`; preloading a tiny `fsevents` failure shim forces Chokidar polling and keeps e2e verification deterministic.
 - `@sqlite.org/sqlite-wasm` must load an actual `.wasm` asset in production builds. In this Rolldown/Vite setup, an explicit Vite plugin copy/serve path is more reliable than relying on `?url` emission for this package.
+
+### Stale Integration Experiments Should Not Stay In Tooling Scope
+- If a side integration is not part of the current product boundary, keeping its files in the checkout can quietly contaminate lint, coverage, and test results.
+- Closeout should either finish the integration as a governed feature or remove it from source, tests, docs, and ignore rules so the remaining verification surface is truthful.
+
+### Coverage Gates Need A Coverable Unit Surface Plus Named Integration Evidence
+- A Vitest V8 gate should measure code that can run in-process under Vitest; child-process server paths, browser UI flows, build plugins, and CLI entrypoints need their own explicit verification lanes.
+- Keep the coverage include list small enough to be literal 100%, and document the alternate evidence command for every side-effectful executable surface that is intentionally outside the unit coverage gate.
+
+### Browser Specs Should Assert Durable State, Not Incidental Pixels
+- Drag-and-drop tests become flaky when they compare post-reload pixel boxes across browser engines; assert the persisted grid coordinates and use pixels only to prove a visible move happened.
+- If persistence is intentionally debounced, the e2e contract must wait for that flush window before reloading. Otherwise the test is measuring a race against storage export timing rather than product behavior.

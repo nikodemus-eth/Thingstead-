@@ -185,6 +185,8 @@ export default function Dashboard() {
               key={item.i}
               className={styles.widgetCard}
               data-widget-id={item.i}
+              data-grid-x={item.x}
+              data-grid-y={item.y}
               tabIndex={0}
               role="region"
               aria-label={widget.title}
