@@ -677,10 +677,18 @@ async function handleApi(req, res, url) {
         repoEvidenceRoot: QUIET_SEED_REPO_EVIDENCE_ROOT,
         thingspaceRoot: QUIET_SEED_THINGSPACE_ROOT,
       });
-    } catch {
-      return sendJson(res, 200, {
-        ok: true,
-        brief: null,
+    } catch (error) {
+      if (error?.code === "ENOENT") {
+        return sendJson(res, 200, {
+          ok: true,
+          brief: null,
+          repoEvidenceRoot: QUIET_SEED_REPO_EVIDENCE_ROOT,
+          thingspaceRoot: QUIET_SEED_THINGSPACE_ROOT,
+        });
+      }
+      return sendJson(res, 500, {
+        ok: false,
+        error: "BRIEF_READ_FAILED",
         repoEvidenceRoot: QUIET_SEED_REPO_EVIDENCE_ROOT,
         thingspaceRoot: QUIET_SEED_THINGSPACE_ROOT,
       });

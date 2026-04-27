@@ -123,6 +123,20 @@ describe.sequential("Sovereignty proof API", () => {
     expect(body.thingspaceRoot).toBe(thingspaceRoot);
   });
 
+  it("GET /api/sovereignty/quiet-seed-demo fails closed when checked-in evidence JSON is corrupt", async () => {
+    await fs.mkdir(repoEvidenceRoot, { recursive: true });
+    await fs.writeFile(path.join(repoEvidenceRoot, "sovereignty-brief.json"), "{not-json", "utf8");
+
+    const res = await fetch(`${baseUrl}/api/sovereignty/quiet-seed-demo`);
+    expect(res.status).toBe(500);
+    expect(await res.json()).toEqual({
+      ok: false,
+      error: "BRIEF_READ_FAILED",
+      repoEvidenceRoot,
+      thingspaceRoot,
+    });
+  });
+
   it("rejects quiet-seed writes without the trusted write-intent header", async () => {
     const res = await fetch(`${baseUrl}/api/sovereignty/quiet-seed-demo`, {
       method: "POST",

@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
+import { generateKeyPairSync } from "node:crypto";
 
 import {
   DEMO_PUBLIC_KEY_PEM,
@@ -8,6 +9,7 @@ import {
   canonicalPlanBytes,
   hashBytes,
   parseAuditLog,
+  signAuditEntry,
   signPlan,
   verifyAuditProof,
 } from "../../server/audit-log.mjs";
@@ -18,6 +20,26 @@ const plan = {
   signer: "quiet-seed-user@local",
 };
 
+function auditFieldsFor(signed, {
+  resultHash = hashBytes("result markdown"),
+  acceptabilityTier = "accepted",
+} = {}) {
+  return {
+    timestamp: "2026-04-27T16:05:00.000Z",
+    planHash: signed.plan_hash,
+    signer: signed.signer,
+    resultHash,
+    acceptabilityTier,
+  };
+}
+
+function withSignedAuditEntry(signed, auditFields) {
+  return {
+    ...signed,
+    ...signAuditEntry(auditFields),
+  };
+}
+
 describe("sovereignty audit proof helpers", () => {
   it("hashes, signs, appends, and verifies a deterministic plan proof", () => {
     const planBytes = canonicalPlanBytes(plan);
@@ -27,18 +49,16 @@ describe("sovereignty audit proof helpers", () => {
       signer: "quiet-seed-user@local",
       signedAt: "2026-04-27T16:00:00.000Z",
     });
+    const auditFields = auditFieldsFor(signed, { resultHash });
+    const signedProof = withSignedAuditEntry(signed, auditFields);
 
-    expect(signed.plan_hash).toBe(planHash);
-    expect(signed.public_key_pem).toBe(DEMO_PUBLIC_KEY_PEM);
-    expect(signed.signature).toMatch(/^[a-f0-9]+$/);
+    expect(signedProof.plan_hash).toBe(planHash);
+    expect(signedProof.public_key_pem).toBe(DEMO_PUBLIC_KEY_PEM);
+    expect(signedProof.signature).toMatch(/^[a-f0-9]+$/);
+    expect(signedProof.audit_entry_hash).toMatch(/^[a-f0-9]{64}$/);
+    expect(signedProof.audit_signature).toMatch(/^[a-f0-9]+$/);
 
-    const line = buildAuditEntry({
-      timestamp: "2026-04-27T16:05:00.000Z",
-      planHash,
-      signer: signed.signer,
-      resultHash,
-      acceptabilityTier: "accepted",
-    });
+    const line = buildAuditEntry(auditFields);
     const auditLog = appendAuditEntry("", line);
 
     expect(parseAuditLog(auditLog)).toEqual([
@@ -51,7 +71,7 @@ describe("sovereignty audit proof helpers", () => {
       },
     ]);
     expect(parseAuditLog(null)).toEqual([]);
-    expect(verifyAuditProof({ plan, signatureBundle: signed, auditLog })).toEqual({
+    expect(verifyAuditProof({ plan, signatureBundle: signedProof, auditLog })).toEqual({
       ok: true,
       planHash,
       resultHash,
@@ -189,6 +209,125 @@ describe("sovereignty audit proof helpers", () => {
       ok: false,
       error: "SIGNATURE_INVALID",
       planHash: signed.plan_hash,
+    });
+  });
+
+  it("fails closed when an audit row mutates the signed result hash or tier", () => {
+    const signed = signPlan(plan, {
+      signer: "quiet-seed-user@local",
+      signedAt: "2026-04-27T16:00:00.000Z",
+    });
+    const signedProof = withSignedAuditEntry(signed, auditFieldsFor(signed));
+    const auditLog = appendAuditEntry(
+      "",
+      buildAuditEntry({
+        timestamp: "2026-04-27T16:05:00.000Z",
+        planHash: signed.plan_hash,
+        signer: signed.signer,
+        resultHash: "0".repeat(64),
+        acceptabilityTier: "promoted",
+      })
+    );
+
+    const result = verifyAuditProof({
+      plan,
+      signatureBundle: signedProof,
+      auditLog,
+    });
+
+    expect(result).toEqual({
+      ok: false,
+      error: "AUDIT_ENTRY_HASH_MISMATCH",
+      planHash: signed.plan_hash,
+    });
+  });
+
+  it("fails closed when an audit entry signature is missing", () => {
+    const signed = signPlan(plan, {
+      signer: "quiet-seed-user@local",
+      signedAt: "2026-04-27T16:00:00.000Z",
+    });
+    const auditLog = appendAuditEntry("", buildAuditEntry(auditFieldsFor(signed)));
+
+    const result = verifyAuditProof({ plan, signatureBundle: signed, auditLog });
+
+    expect(result).toEqual({
+      ok: false,
+      error: "AUDIT_SIGNATURE_MISSING",
+      planHash: signed.plan_hash,
+    });
+  });
+
+  it("fails closed when an audit entry signature is invalid", () => {
+    const signed = signPlan(plan, {
+      signer: "quiet-seed-user@local",
+      signedAt: "2026-04-27T16:00:00.000Z",
+    });
+    const auditFields = auditFieldsFor(signed);
+    const signedProof = withSignedAuditEntry(signed, auditFields);
+    const auditLog = appendAuditEntry("", buildAuditEntry(auditFields));
+
+    const result = verifyAuditProof({
+      plan,
+      signatureBundle: {
+        ...signedProof,
+        audit_signature: `${signedProof.audit_signature.slice(0, -1)}${
+          signedProof.audit_signature.endsWith("0") ? "1" : "0"
+        }`,
+      },
+      auditLog,
+    });
+
+    expect(result).toEqual({
+      ok: false,
+      error: "AUDIT_SIGNATURE_INVALID",
+      planHash: signed.plan_hash,
+    });
+  });
+
+  it("fails closed when the signer identity is not trusted", () => {
+    const signed = signPlan(plan, {
+      signer: "unknown-user@local",
+      signedAt: "2026-04-27T16:00:00.000Z",
+    });
+    const auditLog = appendAuditEntry("", buildAuditEntry(auditFieldsFor(signed)));
+
+    const result = verifyAuditProof({ plan, signatureBundle: signed, auditLog });
+
+    expect(result).toEqual({
+      ok: false,
+      error: "SIGNER_NOT_TRUSTED",
+      planHash: signed.plan_hash,
+    });
+  });
+
+  it("fails closed when a trusted signer claim uses an untrusted key", () => {
+    const { privateKey, publicKey } = generateKeyPairSync("ed25519");
+    const privateKeyPem = privateKey.export({ type: "pkcs8", format: "pem" });
+    const publicKeyPem = publicKey.export({ type: "spki", format: "pem" });
+    const forged = signPlan(plan, {
+      signer: "quiet-seed-user@local",
+      signedAt: "2026-04-27T16:00:00.000Z",
+      privateKeyPem,
+      publicKeyPem,
+    });
+    const auditLog = appendAuditEntry(
+      "",
+      buildAuditEntry({
+        timestamp: "2026-04-27T16:05:00.000Z",
+        planHash: forged.plan_hash,
+        signer: forged.signer,
+        resultHash: hashBytes("forged result"),
+        acceptabilityTier: "accepted",
+      })
+    );
+
+    const result = verifyAuditProof({ plan, signatureBundle: forged, auditLog });
+
+    expect(result).toEqual({
+      ok: false,
+      error: "SIGNER_PUBLIC_KEY_MISMATCH",
+      planHash: forged.plan_hash,
     });
   });
 });

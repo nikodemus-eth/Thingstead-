@@ -7,6 +7,7 @@ import {
   buildAuditEntry,
   canonicalPlanBytes,
   hashBytes,
+  signAuditEntry,
   signPlan,
 } from "./audit-log.mjs";
 
@@ -28,6 +29,8 @@ export const QUIET_SEED_FILENAMES = Object.freeze({
   auditLog: "audit.log",
   brief: "sovereignty-brief.json",
 });
+const ACCEPTED_TIER = "accepted";
+const DEGRADED_TIER = "degraded-local-only";
 
 function normalizeOutputRoot(root) {
   if (typeof root !== "string" || root.trim() === "") {
@@ -107,6 +110,56 @@ async function writeArtifactSet(root, artifacts) {
   return paths;
 }
 
+function buildProofArtifacts({ article, plan, planHash, resultMarkdown, resultHash, acceptabilityTier }) {
+  const auditFields = {
+    timestamp: QUIET_SEED_EXECUTED_AT,
+    planHash,
+    signer: QUIET_SEED_SIGNER,
+    resultHash,
+    acceptabilityTier,
+  };
+  const auditLine = buildAuditEntry(auditFields);
+  const signedPlan = {
+    ...signPlan(plan, {
+      signer: QUIET_SEED_SIGNER,
+      signedAt: QUIET_SEED_SIGNED_AT,
+    }),
+    ...signAuditEntry(auditFields),
+  };
+  const receipt = {
+    id: "quiet-seed-receipt-001",
+    plan_hash: planHash,
+    signer: QUIET_SEED_SIGNER,
+    executed_at: QUIET_SEED_EXECUTED_AT,
+    result_hash: resultHash,
+    artifacts_produced: Object.values(QUIET_SEED_FILENAMES),
+  };
+  const brief = {
+    title: "Daily Intake -> Signed Plan -> Executed Outcome -> Archived Proof",
+    planHash,
+    signer: QUIET_SEED_SIGNER,
+    signedAt: QUIET_SEED_SIGNED_AT,
+    executedAt: QUIET_SEED_EXECUTED_AT,
+    artifactsProduced: Object.values(QUIET_SEED_FILENAMES),
+    acceptabilityTier,
+  };
+  return {
+    auditLine,
+    brief,
+    receipt,
+    signature: signedPlan,
+    artifacts: {
+      source: article,
+      plan: `${JSON.stringify(plan, null, 2)}\n`,
+      signature: `${JSON.stringify(signedPlan, null, 2)}\n`,
+      receipt: `${JSON.stringify(receipt, null, 2)}\n`,
+      result: resultMarkdown,
+      auditLog: appendAuditEntry("", auditLine),
+      brief: `${JSON.stringify(brief, null, 2)}\n`,
+    },
+  };
+}
+
 export async function runQuietSeedDemo({
   repoEvidenceRoot = path.join(ROOT, "evidence/quiet-seed-demo"),
   thingspaceRoot = process.env.THINGSTEAD_QUIET_SEED_THINGSPACE_ROOT || DEFAULT_THINGSPACE_ROOT,
@@ -116,54 +169,25 @@ export async function runQuietSeedDemo({
   const article = await fsp.readFile(sourcePath, "utf8");
   const plan = buildQuietSeedPlan(article);
   const planHash = hashBytes(canonicalPlanBytes(plan));
-  const signedPlan = signPlan(plan, {
-    signer: QUIET_SEED_SIGNER,
-    signedAt: QUIET_SEED_SIGNED_AT,
-  });
   const resultMarkdown = summarizeArticle(article, { planHash });
   const resultHash = hashBytes(resultMarkdown);
-  const receipt = {
-    id: "quiet-seed-receipt-001",
-    plan_hash: planHash,
-    signer: QUIET_SEED_SIGNER,
-    executed_at: QUIET_SEED_EXECUTED_AT,
-    result_hash: resultHash,
-    artifacts_produced: Object.values(QUIET_SEED_FILENAMES),
-  };
-  let auditLine = buildAuditEntry({
-    timestamp: QUIET_SEED_EXECUTED_AT,
+  let proof = buildProofArtifacts({
+    article,
+    plan,
     planHash,
-    signer: QUIET_SEED_SIGNER,
+    resultMarkdown,
     resultHash,
-    acceptabilityTier: skipThingspace ? "degraded-but-acceptable" : "accepted",
+    acceptabilityTier: skipThingspace ? DEGRADED_TIER : ACCEPTED_TIER,
   });
-  const brief = {
-    title: "Daily Intake -> Signed Plan -> Executed Outcome -> Archived Proof",
-    planHash,
-    signer: QUIET_SEED_SIGNER,
-    signedAt: QUIET_SEED_SIGNED_AT,
-    executedAt: QUIET_SEED_EXECUTED_AT,
-    artifactsProduced: Object.values(QUIET_SEED_FILENAMES),
-    acceptabilityTier: skipThingspace ? "degraded-but-acceptable" : "accepted",
-  };
-  const artifacts = {
-    source: article,
-    plan: `${JSON.stringify(plan, null, 2)}\n`,
-    signature: `${JSON.stringify(signedPlan, null, 2)}\n`,
-    receipt: `${JSON.stringify(receipt, null, 2)}\n`,
-    result: resultMarkdown,
-    auditLog: appendAuditEntry("", auditLine),
-    brief: `${JSON.stringify(brief, null, 2)}\n`,
-  };
 
-  const repoPaths = await writeArtifactSet(repoEvidenceRoot, artifacts);
+  const repoPaths = await writeArtifactSet(repoEvidenceRoot, proof.artifacts);
   let thingspace = { ok: false, skipped: true, paths: {} };
   if (!skipThingspace) {
     try {
       thingspace = {
         ok: true,
         skipped: false,
-        paths: await writeArtifactSet(thingspaceRoot, artifacts),
+        paths: await writeArtifactSet(thingspaceRoot, proof.artifacts),
       };
     } catch (error) {
       thingspace = {
@@ -172,27 +196,25 @@ export async function runQuietSeedDemo({
         error: error.message,
         paths: {},
       };
-      brief.acceptabilityTier = "degraded-but-acceptable";
-      artifacts.brief = `${JSON.stringify(brief, null, 2)}\n`;
-      auditLine = buildAuditEntry({
-        timestamp: QUIET_SEED_EXECUTED_AT,
+      proof = buildProofArtifacts({
+        article,
+        plan,
         planHash,
-        signer: QUIET_SEED_SIGNER,
+        resultMarkdown,
         resultHash,
-        acceptabilityTier: "degraded-but-acceptable",
+        acceptabilityTier: DEGRADED_TIER,
       });
-      artifacts.auditLog = appendAuditEntry("", auditLine);
-      await writeArtifactSet(repoEvidenceRoot, artifacts);
+      await writeArtifactSet(repoEvidenceRoot, proof.artifacts);
     }
   }
 
   return {
     ok: true,
-    brief,
+    brief: proof.brief,
     plan,
-    signature: signedPlan,
-    receipt,
-    auditLine,
+    signature: proof.signature,
+    receipt: proof.receipt,
+    auditLine: proof.auditLine,
     repoEvidenceRoot: normalizeOutputRoot(repoEvidenceRoot),
     thingspaceRoot: normalizeOutputRoot(thingspaceRoot),
     repoPaths,

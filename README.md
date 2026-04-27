@@ -47,17 +47,25 @@ This example uses the checked-in demo key only; production signers must provide 
 
 ```sh
 node <<'NODE'
-import { readFileSync, appendFileSync } from "node:fs";
-import { createHash, createPrivateKey, sign } from "node:crypto";
-import { canonicalPlanBytes } from "./server/audit-log.mjs";
+import { readFileSync, writeFileSync } from "node:fs";
+import { canonicalPlanBytes, hashBytes, signAuditEntry, signPlan } from "./server/audit-log.mjs";
 const plan = JSON.parse(readFileSync("evidence/quiet-seed-demo/signed-plan.json", "utf8"));
 const plan_bytes = canonicalPlanBytes(plan);
-const private_key = `-----BEGIN PRIVATE KEY-----\nMC4CAQAwBQYDK2VwBCIEIGaeA8ilILgKhI36/DgiHnjA8pax3rohmsrlgdXf8qJO\n-----END PRIVATE KEY-----`;
-const plan_hash = createHash("sha256").update(plan_bytes).digest("hex");
-const signature = sign(null, Buffer.from(plan_hash), createPrivateKey(private_key)).toString("hex");
-const result_hash = createHash("sha256").update(readFileSync("evidence/quiet-seed-demo/resulting-summary.md")).digest("hex");
-appendFileSync("audit.log", `2026-04-27T16:05:00.000Z | ${plan_hash} | quiet-seed-user@local | ${result_hash} | accepted\n`);
-console.log({ plan_hash, signature });
+const plan_hash = hashBytes(plan_bytes);
+const result_hash = hashBytes(readFileSync("evidence/quiet-seed-demo/resulting-summary.md", "utf8"));
+const audit_entry = {
+  timestamp: "2026-04-27T16:05:00.000Z",
+  planHash: plan_hash,
+  signer: "quiet-seed-user@local",
+  resultHash: result_hash,
+  acceptabilityTier: "accepted",
+};
+const signature_bundle = {
+  ...signPlan(plan, { signer: "quiet-seed-user@local", signedAt: "2026-04-27T16:00:00.000Z" }),
+  ...signAuditEntry(audit_entry),
+};
+writeFileSync("plan.sig", `${JSON.stringify(signature_bundle, null, 2)}\n`);
+console.log({ plan_hash, audit_entry_hash: signature_bundle.audit_entry_hash });
 NODE
 ```
 
@@ -73,7 +81,7 @@ Verify the checked-in quiet-seed proof:
 PATH="$PWD:$PATH" verify-audit --plan evidence/quiet-seed-demo/signed-plan.json --sig evidence/quiet-seed-demo/plan.sig --log evidence/quiet-seed-demo/audit.log
 ```
 
-This turns governance into a local verification step: the plan hash, signature, signer, result hash, and acceptability tier can be checked without trusting the UI.
+This turns governance into a local verification step: the trusted signer key, plan hash signature, audit-entry hash signature, result hash, and acceptability tier can be checked without trusting the UI.
 
 ## Run
 

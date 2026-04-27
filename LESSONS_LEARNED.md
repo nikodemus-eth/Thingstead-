@@ -265,6 +265,8 @@
 ### Cryptographic Demos Need Verifiable Artifacts, Not Narrative Only
 - The useful review surface is a small chain: canonical plan bytes, SHA-256 plan hash, Ed25519 signature, audit line, result hash, and a local verify command.
 - Demo keys must be clearly scoped as demo-only, but the verification path should be real: tampering the plan or signer must fail closed.
+- A signature bundle cannot be its own trust anchor; verifier code must bind signer IDs to a trusted public-key registry and reject self-signed trusted-signer claims.
+- The audit outcome is part of the proof, not ambient metadata. Sign an audit-entry hash that covers timestamp, plan hash, signer, result hash, and acceptability tier so result/tier edits fail closed.
 - Deterministic timestamps and fixture input make reviewer evidence repeatable without pretending the demo is a live production run.
 
 ### Thingspace Writes Need an Explicit Degraded State
@@ -286,3 +288,4 @@
 ### Browser Specs Should Assert Durable State, Not Incidental Pixels
 - Drag-and-drop tests become flaky when they compare post-reload pixel boxes across browser engines; assert the persisted grid coordinates and use pixels only to prove a visible move happened.
 - If persistence is intentionally debounced, the e2e contract must wait for that flush window before reloading. Otherwise the test is measuring a race against storage export timing rather than product behavior.
+- Playwright assertions should write screenshots to `testInfo.outputPath(...)` or ignored artifact directories; checked-in evidence should be refreshed only by explicit evidence-capture commands.

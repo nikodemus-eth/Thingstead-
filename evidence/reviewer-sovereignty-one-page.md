@@ -42,5 +42,5 @@ PATH="$PWD:$PATH" verify-audit --plan evidence/quiet-seed-demo/signed-plan.json 
 ## Guards
 
 - SAOE denies the Thingkeeper path when source attribution is missing, the signer is not CSO, or the plan hash changes after signature.
-- Thingstead+ rejects tampered plans, mismatched signers, malformed audit lines, and missing write-intent headers.
-- Degraded but acceptable means the signed plan and receipt exist, but Thingspace archival is marked `degraded-local-only` and the final artifact stays out of promoted Library state.
+- Thingstead+ rejects tampered plans, self-signed trusted-signer claims, unsigned or mutated audit outcomes, malformed audit lines, corrupt brief evidence, and missing write-intent headers.
+- Degraded local-only means the signed plan and receipt exist, but Thingspace archival is marked `degraded-local-only` and the final artifact stays out of promoted Library state.

@@ -54,7 +54,7 @@ describe("quiet seed sovereignty demo", () => {
       .toContain(first.brief.planHash);
   });
 
-  it("records degraded-but-acceptable evidence when Thingspace writing is skipped", async () => {
+  it("records degraded-local-only evidence when Thingspace writing is skipped", async () => {
     const repoRoot = await makeTempRoot();
 
     const result = await runQuietSeedDemo({
@@ -63,9 +63,9 @@ describe("quiet seed sovereignty demo", () => {
     });
 
     expect(result.thingspace).toEqual({ ok: false, skipped: true, paths: {} });
-    expect(result.brief.acceptabilityTier).toBe("degraded-but-acceptable");
+    expect(result.brief.acceptabilityTier).toBe("degraded-local-only");
     expect(await fsp.readFile(path.join(repoRoot, "audit.log"), "utf8"))
-      .toContain("degraded-but-acceptable");
+      .toContain("degraded-local-only");
   });
 
   it("returns degraded audit truth when the Thingspace write fails after local evidence is written", async () => {
@@ -80,10 +80,10 @@ describe("quiet seed sovereignty demo", () => {
     });
 
     expect(result.thingspace.ok).toBe(false);
-    expect(result.brief.acceptabilityTier).toBe("degraded-but-acceptable");
-    expect(result.auditLine).toContain("degraded-but-acceptable");
+    expect(result.brief.acceptabilityTier).toBe("degraded-local-only");
+    expect(result.auditLine).toContain("degraded-local-only");
     expect(await fsp.readFile(path.join(repoRoot, "audit.log"), "utf8"))
-      .toContain("degraded-but-acceptable");
+      .toContain("degraded-local-only");
   });
 
   it("uses fallback article titles, fallback summary text, and rejects escaped artifact paths", () => {
