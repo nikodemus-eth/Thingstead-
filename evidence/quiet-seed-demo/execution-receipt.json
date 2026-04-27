@@ -1,0 +1,16 @@
+{
+  "id": "quiet-seed-receipt-001",
+  "plan_hash": "e36ac0f8fe726f54ae282d0dffa1cd5ea7a823f263016c25408255b14733396c",
+  "signer": "quiet-seed-user@local",
+  "executed_at": "2026-04-27T16:05:00.000Z",
+  "result_hash": "adc0721590daabc1b1c1264bd149f2b54851de25a56ca5b4c9ab4efe01a203c6",
+  "artifacts_produced": [
+    "daily-intake-article.md",
+    "signed-plan.json",
+    "plan.sig",
+    "execution-receipt.json",
+    "resulting-summary.md",
+    "audit.log",
+    "sovereignty-brief.json"
+  ]
+}

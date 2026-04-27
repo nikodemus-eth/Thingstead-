@@ -5,21 +5,22 @@ import { fetchAIAgentPlatformAgents, quickPropose, analyzeGate } from "../../uti
 import { timeAgo } from "../../utils/timeAgo.js";
 
 export default function AIAgentPlatformWidget({ project }) {
-  const [remoteOcData, setRemoteOcData] = useState(null);
+  const [remoteOcState, setRemoteOcState] = useState({ projectId: null, data: null });
   const [proposing, setProposing] = useState(false);
   const [proposeText, setProposeText] = useState("");
   const [gateResult, setGateResult] = useState(null);
 
   useEffect(() => {
     if (!project?.id) return;
-    setRemoteOcData(null); // Clear stale data immediately on project switch
     let cancelled = false;
     fetchAIAgentPlatformAgents(project.id).then((data) => {
-      if (!cancelled && data) setRemoteOcData(data);
+      if (!cancelled && data) setRemoteOcState({ projectId: project.id, data });
     });
     return () => { cancelled = true; };
   }, [project?.id]);
 
+  const remoteOcData =
+    remoteOcState.projectId === project?.id ? remoteOcState.data : null;
   const ocData = remoteOcData ?? project?.aiAgentPlatform ?? null;
   const agents = ocData?.linkedAgentIds ?? [];
   const draftCount = Object.keys(ocData?.advisoryDrafts ?? {}).length;
@@ -33,7 +34,7 @@ export default function AIAgentPlatformWidget({ project }) {
     setProposeText("");
     // Refresh data after submitting
     const fresh = await fetchAIAgentPlatformAgents(project.id);
-    if (fresh) setRemoteOcData(fresh);
+    if (fresh) setRemoteOcState({ projectId: project.id, data: fresh });
     setProposing(false);
   };
 

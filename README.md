@@ -37,6 +37,38 @@ npm run build
 npm run test:e2e
 ```
 
+## Verifiable Audit Log Example
+
+This example uses the checked-in demo key only; production signers must provide their own private key material.
+
+```sh
+node <<'NODE'
+import { readFileSync, appendFileSync } from "node:fs";
+import { createHash, createPrivateKey, sign } from "node:crypto";
+const plan_bytes = readFileSync("evidence/quiet-seed-demo/signed-plan.json");
+const private_key = `-----BEGIN PRIVATE KEY-----\nMC4CAQAwBQYDK2VwBCIEIGaeA8ilILgKhI36/DgiHnjA8pax3rohmsrlgdXf8qJO\n-----END PRIVATE KEY-----`;
+const plan_hash = createHash("sha256").update(plan_bytes).digest("hex");
+const signature = sign(null, Buffer.from(plan_hash), createPrivateKey(private_key)).toString("hex");
+const result_hash = createHash("sha256").update(readFileSync("evidence/quiet-seed-demo/resulting-summary.md")).digest("hex");
+appendFileSync("audit.log", `2026-04-27T16:05:00.000Z | ${plan_hash} | quiet-seed-user@local | ${result_hash} | accepted\n`);
+console.log({ plan_hash, signature });
+NODE
+```
+
+Sample `audit.log` entry:
+
+```text
+2026-04-27T16:05:00.000Z | e36ac0f8fe726f54ae282d0dffa1cd5ea7a823f263016c25408255b14733396c | quiet-seed-user@local | adc0721590daabc1b1c1264bd149f2b54851de25a56ca5b4c9ab4efe01a203c6 | accepted
+```
+
+Verify the checked-in quiet-seed proof:
+
+```sh
+PATH="$PWD:$PATH" verify-audit --plan evidence/quiet-seed-demo/signed-plan.json --sig evidence/quiet-seed-demo/plan.sig --log evidence/quiet-seed-demo/audit.log
+```
+
+This turns governance into a local verification step: the plan hash, signature, signer, result hash, and acceptability tier can be checked without trusting the UI.
+
 ## Run
 
 ```sh
@@ -60,4 +92,3 @@ node scripts/package/thingstead-portable.mjs
 ```
 
 Outputs land in `../releases/`.
-

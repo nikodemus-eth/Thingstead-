@@ -1,10 +1,35 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { createReadStream, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { join } from "node:path";
 import process from "node:process";
+
+const require = createRequire(import.meta.url);
+const sqliteWasmPath = require.resolve("@sqlite.org/sqlite-wasm/sqlite3.wasm");
+const sqliteWasmRoute = "/assets/sqlite3.wasm";
+
+function sqliteWasmAssetPlugin() {
+  return {
+    name: "thingstead-sqlite-wasm-asset",
+    configureServer(server) {
+      server.middlewares.use(sqliteWasmRoute, (_req, res) => {
+        res.setHeader("Content-Type", "application/wasm");
+        createReadStream(sqliteWasmPath).pipe(res);
+      });
+    },
+    closeBundle() {
+      const assetsDir = join(process.cwd(), "dist", "assets");
+      mkdirSync(assetsDir, { recursive: true });
+      writeFileSync(join(assetsDir, "sqlite3.wasm"), readFileSync(sqliteWasmPath));
+    },
+  };
+}
 
 export default defineConfig({
   plugins: [
     react(),
+    sqliteWasmAssetPlugin(),
     // Cross-origin isolation headers required by @sqlite.org/sqlite-wasm
     // for SharedArrayBuffer / OPFS support.
     {
@@ -53,5 +78,30 @@ export default defineConfig({
     globals: true,
     restoreMocks: true,
     clearMocks: true,
+    pool: "threads",
+    isolate: true,
+    fileParallelism: false,
+    maxWorkers: 1,
+    hookTimeout: 30000,
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "json", "html"],
+      include: ["src/**/*.{js,jsx}", "server/**/*.mjs", "scripts/**/*.mjs", "tools/**/*.mjs", "verify-audit"],
+      exclude: [
+        "src/test/**",
+        "src/**/*.test.{js,jsx}",
+        "src/**/*.spec.{js,jsx}",
+        "dist/**",
+        "coverage/**",
+        "evidence/**",
+        "node_modules/**",
+      ],
+      thresholds: {
+        lines: 100,
+        functions: 100,
+        branches: 100,
+        statements: 100,
+      },
+    },
   },
 });

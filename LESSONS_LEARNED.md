@@ -259,3 +259,18 @@
 - `readFileSync` + `JSON.parse` without try/catch inside an `async` handler becomes a rejected Promise
 - Raw `http.Server` (no Express) has no error middleware — the connection hangs until TCP timeout
 - Always wrap sync filesystem calls in try/catch when they're on the request path
+
+## Sovereignty Proofs
+
+### Cryptographic Demos Need Verifiable Artifacts, Not Narrative Only
+- The useful review surface is a small chain: canonical plan bytes, SHA-256 plan hash, Ed25519 signature, audit line, result hash, and a local verify command.
+- Demo keys must be clearly scoped as demo-only, but the verification path should be real: tampering the plan or signer must fail closed.
+- Deterministic timestamps and fixture input make reviewer evidence repeatable without pretending the demo is a live production run.
+
+### Thingspace Writes Need an Explicit Degraded State
+- If local repo artifacts are written but Thingspace archival is unavailable, the correct output is `degraded-local-only`, not success.
+- Receipts and brief cards should name the degraded state directly so the UI remains truthful and reviewers can distinguish shipped proof from archival proof.
+
+### Browser Verification on iCloud Checkouts Needs Native-Optional Fallbacks
+- Playwright's optional `fsevents` load can block in iCloud-backed `node_modules`; preloading a tiny `fsevents` failure shim forces Chokidar polling and keeps e2e verification deterministic.
+- `@sqlite.org/sqlite-wasm` must load an actual `.wasm` asset in production builds. In this Rolldown/Vite setup, an explicit Vite plugin copy/serve path is more reliable than relying on `?url` emission for this package.

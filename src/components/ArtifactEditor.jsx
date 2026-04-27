@@ -303,13 +303,14 @@ export default function ArtifactEditor({
     );
   };
 
+  const artifactTemplateId = artifact?.template_id;
   const guidance = useMemo(() => {
     if (!currentStep) return null;
     if (currentStep.kind === "template") {
       // For template field steps, check if this field belongs to an AAT section.
-      const sectionId = findSectionForField(artifact?.template_id, currentStep.field?.fieldId);
+      const sectionId = findSectionForField(artifactTemplateId, currentStep.field?.fieldId);
       if (sectionId) {
-        const sectionGuidance = getRationaleGuidance(artifact?.template_id, sectionId);
+        const sectionGuidance = getRationaleGuidance(artifactTemplateId, sectionId);
         // Only use section guidance if it's a real override (not baseline fallback)
         if (sectionGuidance !== getRationaleGuidance()) return sectionGuidance;
       }
@@ -317,7 +318,7 @@ export default function ArtifactEditor({
     }
     if (currentStep.kind === "rationale") {
       // Per-section rationale steps carry their own sectionId from buildGuidedSteps.
-      return getRationaleGuidance(artifact?.template_id, currentStep.sectionId);
+      return getRationaleGuidance(artifactTemplateId, currentStep.sectionId);
     }
     return {
       why: "Notes are the working record: analysis, assumptions, links, and decisions. They become the artifact's paper trail.",
@@ -326,7 +327,7 @@ export default function ArtifactEditor({
         ? "If this artifact is gate-blocking, notes contribute to meeting required completion criteria."
         : "Notes improve reviewability even when not gate-blocking.",
     };
-  }, [currentStep, isGateBlocking, artifact?.template_id, artifact?.rationale_policy]);
+  }, [currentStep, isGateBlocking, artifactTemplateId]);
 
   if (!artifact) return null;
 

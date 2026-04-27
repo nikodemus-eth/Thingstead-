@@ -6,6 +6,7 @@ import PhaseNav from "./components/PhaseNav.jsx";
 import PhaseDetail from "./components/PhaseDetail.jsx";
 import Search from "./components/Search.jsx";
 import Dashboard from "./components/Dashboard.jsx";
+import SovereigntyBrief from "./components/SovereigntyBrief.jsx";
 import GlyphIcon from "./components/GlyphIcon.jsx";
 import LanStatus from "./components/LanStatus.jsx";
 import KeyboardHelpModal from "./components/modals/KeyboardHelpModal.jsx";
@@ -180,6 +181,20 @@ function AppSession({ state, autoSave, dispatch }) {
               Project
             </span>
           </button>
+          <button
+            type="button"
+            onClick={() => setCurrentView("sovereignty")}
+            className={
+              currentView === "sovereignty"
+                ? styles.navButtonActive
+                : styles.navButton
+            }
+          >
+            <span className={styles.navButtonContent}>
+              <GlyphIcon name="audit" size={14} />
+              Sovereignty Brief
+            </span>
+          </button>
         </div>
         <ProjectList />
       </Motion.aside>
@@ -284,6 +299,16 @@ function AppSession({ state, autoSave, dispatch }) {
               transition={{ duration: 0.25, ease: "easeOut" }}
             >
               <Dashboard />
+            </Motion.div>
+          ) : currentView === "sovereignty" ? (
+            <Motion.div
+              key="sovereignty-view"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25, ease: "easeOut" }}
+            >
+              <SovereigntyBrief />
             </Motion.div>
           ) : (
             <Motion.div

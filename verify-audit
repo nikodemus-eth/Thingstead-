@@ -1,0 +1,49 @@
+#!/usr/bin/env node
+import { readFileSync } from "node:fs";
+import process from "node:process";
+
+import { verifyAuditProof } from "./server/audit-log.mjs";
+
+function parseArgs(argv) {
+  const out = {};
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === "--plan") out.plan = argv[++i];
+    else if (arg === "--sig") out.sig = argv[++i];
+    else if (arg === "--log") out.log = argv[++i];
+    else if (arg === "--help" || arg === "-h") out.help = true;
+  }
+  return out;
+}
+
+function usage() {
+  return "Usage: verify-audit --plan plan.json --sig plan.sig --log audit.log";
+}
+
+const args = parseArgs(process.argv.slice(2));
+if (args.help) {
+  console.log(usage());
+  process.exit(0);
+}
+if (!args.plan || !args.sig || !args.log) {
+  console.error(usage());
+  process.exit(2);
+}
+
+try {
+  const plan = JSON.parse(readFileSync(args.plan, "utf8"));
+  const signatureBundle = JSON.parse(readFileSync(args.sig, "utf8"));
+  const auditLog = readFileSync(args.log, "utf8");
+  const result = verifyAuditProof({ plan, signatureBundle, auditLog });
+  if (!result.ok) {
+    console.error(`audit verification failed: ${result.error}`);
+    process.exit(1);
+  }
+  console.log(`audit verified: ${result.planHash}`);
+  console.log(`signer: ${result.signer}`);
+  console.log(`result: ${result.resultHash}`);
+  console.log(`acceptability: ${result.acceptabilityTier}`);
+} catch (error) {
+  console.error(`audit verification failed: ${error.message}`);
+  process.exit(1);
+}

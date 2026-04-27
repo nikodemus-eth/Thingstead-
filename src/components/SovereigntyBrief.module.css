@@ -1,0 +1,135 @@
+.surface {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 16px;
+}
+
+.eyebrow {
+  color: var(--ink-500);
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.title {
+  color: var(--ink-900);
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: 800;
+}
+
+.runButton {
+  border: 1px solid var(--bg-brand-hover);
+  border-radius: var(--radius-sm);
+  background: var(--bg-brand);
+  color: var(--ink-900);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  padding: 10px 14px;
+  white-space: nowrap;
+}
+
+.runButton:disabled {
+  border-color: var(--line);
+  background: var(--bg-panel-soft);
+  color: var(--ink-500);
+}
+
+.briefGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.field {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+  padding: 14px;
+  min-height: 82px;
+}
+
+.field span,
+.paths span {
+  display: block;
+  color: var(--ink-500);
+  font-size: 12px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+
+.field strong {
+  overflow-wrap: anywhere;
+}
+
+.artifacts {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+  padding: 16px;
+}
+
+.artifacts h3 {
+  font-size: 16px;
+  margin-bottom: 10px;
+}
+
+.artifacts ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(180px, 1fr));
+  gap: 8px 14px;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.artifacts p {
+  color: var(--ink-600);
+}
+
+.paths {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.paths div {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel-soft);
+  padding: 12px;
+}
+
+.paths code {
+  color: var(--ink-800);
+  display: block;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+  .toolbar,
+  .paths {
+    grid-template-columns: 1fr;
+  }
+
+  .toolbar {
+    flex-direction: column;
+  }
+
+  .briefGrid,
+  .artifacts ul {
+    grid-template-columns: 1fr;
+  }
+}

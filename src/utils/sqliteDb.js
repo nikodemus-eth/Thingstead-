@@ -22,6 +22,8 @@ let sqlite3 = null;          // Browser only — reference to WASM sqlite3 modul
 let stmtCache = {};          // Node only — prepared statement cache
 let opts = {};
 let flushTimer = null;
+let memoryStore = null;
+let memoryMeta = null;
 const FLUSH_DELAY_MS = 2000;
 const IDB_DB_NAME = "thingstead-storage";
 const IDB_STORE_NAME = "blobs";
@@ -54,6 +56,27 @@ function clearStmtCache() {
  * Browser: delegates to db.exec({sql, bind}).
  */
 function dbRun(sql, ...params) {
+  if (memoryStore) {
+    if (sql.startsWith("INSERT OR REPLACE INTO kv")) {
+      if (params[1] === null || params[1] === undefined) {
+        throw new Error("NOT NULL constraint failed: kv.value");
+      }
+      memoryStore.set(String(params[0]), String(params[1]));
+      return;
+    }
+    if (sql.startsWith("INSERT OR REPLACE INTO meta")) {
+      if (params[1] === null || params[1] === undefined) {
+        throw new Error("NOT NULL constraint failed: meta.value");
+      }
+      memoryMeta.set(String(params[0]), String(params[1]));
+      return;
+    }
+    if (sql.startsWith("DELETE FROM kv WHERE key = ?")) {
+      memoryStore.delete(String(params[0]));
+      return;
+    }
+    throw new Error(`Unsupported in-memory SQL: ${sql}`);
+  }
   if (IS_NODE) {
     if (!stmtCache[sql]) stmtCache[sql] = db.prepare(sql);
     stmtCache[sql].run(...params);
@@ -68,6 +91,18 @@ function dbRun(sql, ...params) {
  * WASM oo1:       db.transaction(fn) executes immediately, returns undefined.
  */
 function dbTransaction(fn) {
+  if (memoryStore) {
+    const storeSnapshot = new Map(memoryStore);
+    const metaSnapshot = new Map(memoryMeta);
+    try {
+      fn();
+    } catch (error) {
+      memoryStore = storeSnapshot;
+      memoryMeta = metaSnapshot;
+      throw error;
+    }
+    return;
+  }
   if (IS_NODE) {
     db.transaction(fn)();
   } else {
@@ -81,6 +116,24 @@ function dbTransaction(fn) {
  * Browser: db.selectObject()  (throws if 0 rows)
  */
 function dbGetRow(sql, ...params) {
+  if (memoryStore) {
+    if (sql.startsWith("SELECT value FROM kv WHERE key = ?")) {
+      const key = String(params[0]);
+      return memoryStore.has(key) ? { value: memoryStore.get(key) } : null;
+    }
+    if (sql.startsWith("SELECT value FROM meta WHERE key = ?")) {
+      const key = String(params[0]);
+      return memoryMeta.has(key) ? { value: memoryMeta.get(key) } : null;
+    }
+    if (sql.includes("COALESCE(SUM")) {
+      let totalBytes = 0;
+      for (const [key, value] of memoryStore.entries()) {
+        if (key.startsWith("cpmai-")) totalBytes += (key.length + value.length) * 2;
+      }
+      return { total_bytes: totalBytes };
+    }
+    throw new Error(`Unsupported in-memory SQL: ${sql}`);
+  }
   if (IS_NODE) {
     if (!stmtCache[sql]) stmtCache[sql] = db.prepare(sql);
     return stmtCache[sql].get(...params) ?? null;
@@ -212,9 +265,19 @@ function migrateFromLocalStorage() {
 export async function initDb(initOpts = {}) {
   opts = initOpts;
   clearStmtCache();
+  memoryStore = null;
+  memoryMeta = null;
+
+  if (opts.driver === "memory") {
+    memoryStore = new Map();
+    memoryMeta = new Map();
+    db = { __memory: true };
+    migrateFromLocalStorage();
+    return;
+  }
 
   if (IS_NODE) {
-    const BetterSqlite3 = (await import("better-sqlite3")).default;
+    const BetterSqlite3 = (await import(/* @vite-ignore */ "better-sqlite3")).default;
     db = new BetterSqlite3(":memory:");
     runSchema(db);
     migrateFromLocalStorage();
@@ -223,7 +286,9 @@ export async function initDb(initOpts = {}) {
 
   // Browser — use @sqlite.org/sqlite-wasm
   const { default: sqlite3InitModule } = await import("@sqlite.org/sqlite-wasm");
-  sqlite3 = await sqlite3InitModule();
+  sqlite3 = await sqlite3InitModule({
+    locateFile: (file) => (file === "sqlite3.wasm" ? "/assets/sqlite3.wasm" : file),
+  });
   const oo = sqlite3.oo1;
 
   // Try restoring from IndexedDB first.
@@ -280,6 +345,11 @@ export function kvDelete(key) {
 }
 
 export function kvClear() {
+  if (memoryStore) {
+    memoryStore.clear();
+    memoryMeta.clear();
+    return;
+  }
   // Parameter-free exec is compatible across both drivers — no adapter needed.
   db.exec("DELETE FROM kv");
   db.exec("DELETE FROM meta");
@@ -310,6 +380,11 @@ export function kvSetMany(entries) {
 export function resetDb() {
   if (!db) return;
   clearStmtCache();
+  if (memoryStore) {
+    memoryStore.clear();
+    memoryMeta.clear();
+    return;
+  }
   // Parameter-free exec is compatible across both drivers — no adapter needed.
   db.exec("DELETE FROM kv");
   db.exec("DELETE FROM meta");

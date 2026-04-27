@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { randomUUID } from "node:crypto";
 import { shouldAcceptWrite, rebuildIndex } from "./conflict.mjs";
+import { runQuietSeedDemo, QUIET_SEED_FILENAMES } from "./quiet-seed-demo.mjs";
 import { isGateReady as evaluateGateReady } from "../src/kernel/gateEvaluator.js";
 import { getTrackPolicy } from "../src/kernel/trackPolicies.js";
 import { countNonWhitespaceChars } from "../src/kernel/textMetrics.js";
@@ -40,6 +41,14 @@ function resolveDir(maybePath, fallback) {
 const DIST_DIR = resolveDir(args.distDir || process.env.DIST_DIR, path.join(ROOT, "dist"));
 const DATA_DIR = resolveDir(args.dataDir || process.env.DATA_DIR, path.join(ROOT, ".ai-agent-platform-data"));
 const PROJECTS_DIR = path.join(DATA_DIR, "projects");
+const QUIET_SEED_REPO_EVIDENCE_ROOT = resolveDir(
+  process.env.THINGSTEAD_QUIET_SEED_REPO_EVIDENCE_ROOT,
+  path.join(ROOT, "evidence/quiet-seed-demo")
+);
+const QUIET_SEED_THINGSPACE_ROOT = resolveDir(
+  process.env.THINGSTEAD_QUIET_SEED_THINGSPACE_ROOT,
+  "/Users/m4/Library/Mobile Documents/com~apple~CloudDocs/runtime/Thingspace/Archivist/Exports/thingstead-quiet-seed-demo"
+);
 const WRITE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 const WRITE_INTENT_HEADER = "x-thingstead-write-intent";
 const WRITE_INTENT_VALUE = "thingstead-ui";
@@ -654,6 +663,37 @@ async function handleApi(req, res, url) {
     await ensureDirs();
     const rebuilt = await rebuildIndex(PROJECTS_DIR);
     return sendJson(res, 200, rebuilt);
+  }
+
+  if (req.method === "GET" && url.pathname === "/api/sovereignty/quiet-seed-demo") {
+    try {
+      const raw = await fsp.readFile(
+        path.join(QUIET_SEED_REPO_EVIDENCE_ROOT, QUIET_SEED_FILENAMES.brief),
+        "utf8"
+      );
+      return sendJson(res, 200, {
+        ok: true,
+        brief: JSON.parse(raw),
+        repoEvidenceRoot: QUIET_SEED_REPO_EVIDENCE_ROOT,
+        thingspaceRoot: QUIET_SEED_THINGSPACE_ROOT,
+      });
+    } catch {
+      return sendJson(res, 200, {
+        ok: true,
+        brief: null,
+        repoEvidenceRoot: QUIET_SEED_REPO_EVIDENCE_ROOT,
+        thingspaceRoot: QUIET_SEED_THINGSPACE_ROOT,
+      });
+    }
+  }
+
+  if (req.method === "POST" && url.pathname === "/api/sovereignty/quiet-seed-demo") {
+    const result = await runQuietSeedDemo({
+      repoEvidenceRoot: QUIET_SEED_REPO_EVIDENCE_ROOT,
+      thingspaceRoot: QUIET_SEED_THINGSPACE_ROOT,
+      skipThingspace: process.env.THINGSTEAD_QUIET_SEED_SKIP_THINGSPACE === "1",
+    });
+    return sendJson(res, 200, result);
   }
 
   if (url.pathname.startsWith("/api/ai-agent-platform/")) {

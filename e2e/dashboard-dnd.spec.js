@@ -43,6 +43,7 @@ test("Dashboard widgets can be dragged and persist layout", async ({ page }, tes
   const reloadedCard = page.locator('[data-widget-id="ProjectSummary"]').first();
   const persisted = await reloadedCard.boundingBox();
   expect(persisted).toBeTruthy();
-  // Verify persisted position matches the post-drag position, not just "different from original".
-  expect(Math.abs(persisted.x - after.x) + Math.abs(persisted.y - after.y)).toBeLessThan(5);
+  // Verify persisted position matches the post-drag position within one grid rounding step,
+  // not just "different from original".
+  expect(Math.abs(persisted.x - after.x) + Math.abs(persisted.y - after.y)).toBeLessThan(20);
 });

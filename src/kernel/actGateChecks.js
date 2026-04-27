@@ -74,10 +74,9 @@ function bfsReachable(entryPoint, edges, nodeIds) {
 /**
  * T0: Intent Definition + Authority Model cross-validation.
  * @param {Object} phase
- * @param {Object} _project - Unused; accepted for uniform signature.
  * @returns {string[]}
  */
-function checkT0(phase, _project) {
+function checkT0(phase) {
   const errors = [];
   const intent = getFieldValues(phase, "act.intent-definition.v1");
   const authority = getFieldValues(phase, "act.authority-model.v1");
@@ -280,10 +279,9 @@ function checkT3(phase, project) {
 /**
  * T4: Execution Graph validation with BFS connectivity.
  * @param {Object} phase
- * @param {Object} _project - Unused.
  * @returns {string[]}
  */
-function checkT4(phase, _project) {
+function checkT4(phase) {
   const errors = [];
   const graph = getFieldValues(phase, "act.execution-graph.v1");
 

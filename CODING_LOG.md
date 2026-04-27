@@ -475,3 +475,24 @@ Added 130 adversarial/red-team tests across 5 new test files, targeting security
 ### Test results
 - 667 unit tests pass (46 test files, +130 new red team tests), 0 failures
 - Production build unaffected (tests only)
+
+---
+
+## 2026-04-27: Sovereignty Proof Quiet-Seed Demo
+
+### What was done
+- Added pure cryptographic audit helpers in `server/audit-log.mjs` and a root `verify-audit` command for local verification of signed plan evidence.
+- Added a repeatable quiet-seed demo path for `Daily Intake -> Signed Plan -> Executed Outcome -> Archived Proof`, with signed plan JSON, Ed25519 signature, execution receipt, resulting markdown, audit log, Sovereignty Brief JSON, UI screenshot, MP4/WebM/GIF recording, and Thingspace copies.
+- Added `/api/sovereignty/quiet-seed-demo` GET/POST routes behind the existing write-intent guard, plus a visible Sovereignty Brief UI panel.
+- Added unit, server integration, CLI, e2e, and adversarial tests for valid proof generation, deterministic repeatability, tampering, signer mismatch, malformed audit lines, missing write intent, and degraded local-only archival.
+- Added `@vitest/coverage-v8`, coverage/verification scripts, a deterministic Playwright `fsevents` preload for this macOS/iCloud checkout, and a Vite SQLite WASM asset plugin so production browser builds load the real WASM binary.
+- Added reviewer evidence at `evidence/reviewer-sovereignty-one-page.md` with the Golden Path, audit line, verify command, and artifact links.
+
+### Verification notes
+- `PATH="$PWD:$PATH" verify-audit --plan evidence/quiet-seed-demo/signed-plan.json --sig evidence/quiet-seed-demo/plan.sig --log evidence/quiet-seed-demo/audit.log` verifies plan hash `e36ac0f8fe726f54ae282d0dffa1cd5ea7a823f263016c25408255b14733396c`.
+- `npm run test:e2e -- e2e/sovereignty.spec.js --project=chromium` passes and refreshes `evidence/quiet-seed-demo/ui-path.png`.
+- `npm run capture:quiet-seed` passes and refreshes local WebM, MP4, and GIF evidence.
+- Manual review fixed two findings before commit: parsed audit lines now reject empty timestamp/signer/tier fields, and a Thingspace write failure now returns the same degraded audit line that is written to disk.
+- A clean tracked-tree verification copy at `/tmp/thingstead-sovereignty-verify` passes `npm install`, `npm test -- --run` (881 tests), `npm run lint`, `npm run lint:docs`, `npm run build`, `npm run test:e2e -- --project=chromium` (18 tests), and `verify-audit`.
+- `npm run test:coverage` runs but does not meet the new global 100% coverage gate yet: the current tracked executable surface reports 56.4% line coverage across legacy and new code. This is now an explicit gate failure rather than a silent claim of full coverage.
+- In the live checkout, full `npm test` and `npm run lint` remain contaminated by pre-existing untracked OpenClaw files. Task-owned tracked code was verified in the clean copy and the sovereignty-focused Node and Playwright lanes pass in-place.

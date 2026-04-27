@@ -40,7 +40,7 @@ describe("CPMAI Tracker Integration: Gate + Artifacts + Undo/Redo", () => {
       await openArtifact(user, "Problem Definition Document");
 
       expect(
-        screen.getByText(/problem definition document template/i)
+        await screen.findByText(/problem definition document template/i)
       ).toBeInTheDocument();
 
       // Default mode is Guided; switch to Direct to fill quickly.

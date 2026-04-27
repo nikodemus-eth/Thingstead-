@@ -1,0 +1,17 @@
+{
+  "title": "Daily Intake -> Signed Plan -> Executed Outcome -> Archived Proof",
+  "planHash": "e36ac0f8fe726f54ae282d0dffa1cd5ea7a823f263016c25408255b14733396c",
+  "signer": "quiet-seed-user@local",
+  "signedAt": "2026-04-27T16:00:00.000Z",
+  "executedAt": "2026-04-27T16:05:00.000Z",
+  "artifactsProduced": [
+    "daily-intake-article.md",
+    "signed-plan.json",
+    "plan.sig",
+    "execution-receipt.json",
+    "resulting-summary.md",
+    "audit.log",
+    "sovereignty-brief.json"
+  ],
+  "acceptabilityTier": "accepted"
+}

@@ -1,9 +1,36 @@
-import "@testing-library/jest-dom/vitest";
-import "vitest-axe/extend-expect";
-import { vi, beforeAll, beforeEach } from "vitest";
+import { vi, beforeAll, beforeEach, expect } from "vitest";
 import { initDb, resetDb } from "../utils/sqliteDb.js";
 
 const hasDom = typeof window !== "undefined" && typeof document !== "undefined";
+
+if (hasDom) {
+  expect.extend({
+    toBeInTheDocument(received) {
+      const pass = Boolean(
+        received &&
+          received.ownerDocument &&
+          received.ownerDocument.documentElement.contains(received)
+      );
+      return {
+        pass,
+        message: () =>
+          pass
+            ? "expected element not to be in the document"
+            : "expected element to be in the document",
+      };
+    },
+    toBeChecked(received) {
+      const pass = Boolean(received?.checked);
+      return {
+        pass,
+        message: () =>
+          pass
+            ? "expected element not to be checked"
+            : "expected element to be checked",
+      };
+    },
+  });
+}
 
 // Deterministic, collision-free UUIDs for tests.
 // JSDOM/WebCrypto implementations (and some Node versions) can behave inconsistently under test runners.
@@ -27,10 +54,9 @@ if (hasDom && typeof Element !== "undefined" && !Element.prototype.scrollIntoVie
   Element.prototype.scrollIntoView = () => {};
 }
 
-// Vitest 4.x + jsdom 28 can provide localStorage as an empty object with no
-// methods.  Polyfill a spec-compliant in-memory implementation so every test
-// gets a working localStorage regardless of the jsdom version.
-if (hasDom && typeof globalThis.localStorage?.setItem !== "function") {
+// Test environments and modern Node builds can expose incompatible localStorage
+// globals. Always use a spec-shaped in-memory implementation for DOM tests.
+if (hasDom) {
   const store = new Map();
   const storage = {
     getItem(key) { return store.has(key) ? store.get(key) : null; },
@@ -45,11 +71,18 @@ if (hasDom && typeof globalThis.localStorage?.setItem !== "function") {
     configurable: true,
     writable: true,
   });
+  Object.defineProperty(window, "localStorage", {
+    value: storage,
+    configurable: true,
+    writable: true,
+  });
 }
 
 // Initialize SQLite for tests (one-time load).
 beforeAll(async () => {
-  await initDb({ persistToIndexedDB: false });
+  if (hasDom) {
+    await initDb({ driver: "memory", persistToIndexedDB: false });
+  }
 });
 
 // Reset SQLite + localStorage state between tests.

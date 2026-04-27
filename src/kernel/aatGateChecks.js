@@ -68,10 +68,9 @@ function isObject(value) {
 /**
  * T1: Agent Charter + Policy Card cross-validation.
  * @param {Object} phase
- * @param {Object} _project - Unused; accepted for uniform signature.
  * @returns {string[]}
  */
-function checkT1(phase, _project) {
+function checkT1(phase) {
   const errors = [];
   const charter = getFieldValues(phase, "aat.agent-charter.v1");
   const policy = getFieldValues(phase, "aat.policy-card.v1");
@@ -98,10 +97,9 @@ function checkT1(phase, _project) {
 /**
  * T2: Context Surface validation.
  * @param {Object} phase
- * @param {Object} _project - Unused; accepted for uniform signature.
  * @returns {string[]}
  */
-function checkT2(phase, _project) {
+function checkT2(phase) {
   const errors = [];
   const context = getFieldValues(phase, "aat.context-surface.v1");
 
@@ -123,10 +121,9 @@ function checkT2(phase, _project) {
 /**
  * T3: Interface Contract validation.
  * @param {Object} phase
- * @param {Object} _project - Unused; accepted for uniform signature.
  * @returns {string[]}
  */
-function checkT3(phase, _project) {
+function checkT3(phase) {
   const errors = [];
   const contract = getFieldValues(phase, "aat.interface-contract.v1");
 

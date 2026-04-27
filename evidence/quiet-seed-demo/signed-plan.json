@@ -1,0 +1,19 @@
+{
+  "id": "quiet-seed-plan-001",
+  "title": "Daily Intake Article Summary",
+  "signer": "quiet-seed-user@local",
+  "dataset": "fixtures/quiet-seed/article.md",
+  "task": "Summarize one article and file it to Thingspace",
+  "inputs": [
+    {
+      "kind": "markdown",
+      "title": "Local Sovereignty Notes"
+    }
+  ],
+  "outputs": [
+    "execution-receipt.json",
+    "resulting-summary.md",
+    "audit.log",
+    "sovereignty-brief.json"
+  ]
+}
