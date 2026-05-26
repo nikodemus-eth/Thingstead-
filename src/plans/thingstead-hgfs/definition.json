@@ -1,0 +1,17 @@
+{
+  "id": "thingstead-hgfs",
+  "version": "0.1.0",
+  "label": "Thingstead Hybrid Governance & Flow System",
+  "description": "Shape-Up-inspired six-week intent governance with Jira/Basecamp export evidence, approved-adapter receipts, WIP-limited flow, and explicit human review gates.",
+  "phaseCount": 6,
+  "gateModel": "appetite-governed",
+  "track": "HYBRID_GOVERNANCE_FLOW",
+  "phases": [
+    { "id": 1, "phaseNumber": 1, "name": "Intake & Shaping", "code": "H1", "description": "Capture problem, appetite, constraints, success criteria, and Basecamp shaping evidence." },
+    { "id": 2, "phaseNumber": 2, "name": "Betting & Governance Epic", "code": "H2", "description": "Record betting decision, six-week cycle selection, and Jira governance epic export evidence." },
+    { "id": 3, "phaseNumber": 3, "name": "Execution Flow", "code": "H3", "description": "Run Process Swarm work through WIP-limited Kanban flow." },
+    { "id": 4, "phaseNumber": 4, "name": "Inference & Artifact Generation", "code": "H4", "description": "Record approved adapter receipts and derivative artifact lineage." },
+    { "id": 5, "phaseNumber": 5, "name": "Review & Approval", "code": "H5", "description": "Require explicit human approval or rejection before promotion." },
+    { "id": 6, "phaseNumber": 6, "name": "Cycle Close & Cool-down", "code": "H6", "description": "Record closeout, cut scope, and cool-down evidence." }
+  ]
+}

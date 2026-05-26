@@ -1,0 +1,115 @@
+{
+  "phases": [
+    {
+      "id": 1,
+      "name": "Intake & Shaping",
+      "code": "H1",
+      "color": { "bg": "#20312B", "text": "#F5F7F6", "riskColor": "Green" },
+      "artifacts": [
+        {
+          "name": "Intent Artifact",
+          "category": "core",
+          "isGateBlocking": true,
+          "templateSlug": null,
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
+        },
+        {
+          "name": "Basecamp Shaping Document",
+          "category": "core",
+          "isGateBlocking": true,
+          "templateSlug": null,
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Betting & Governance Epic",
+      "code": "H2",
+      "color": { "bg": "#303B52", "text": "#F5F7F6", "riskColor": "Blue" },
+      "artifacts": [
+        {
+          "name": "Betting Decision Record",
+          "category": "core",
+          "isGateBlocking": true,
+          "templateSlug": null,
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
+        },
+        {
+          "name": "Jira Governance Epic Export",
+          "category": "core",
+          "isGateBlocking": true,
+          "templateSlug": null,
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Execution Flow",
+      "code": "H3",
+      "color": { "bg": "#4A3E35", "text": "#F8F5F1", "riskColor": "Brown" },
+      "artifacts": [
+        {
+          "name": "WIP-limited Kanban Board",
+          "category": "core",
+          "isGateBlocking": true,
+          "templateSlug": null,
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Inference & Artifact Generation",
+      "code": "H4",
+      "color": { "bg": "#4A3452", "text": "#F8F5F8", "riskColor": "Purple" },
+      "artifacts": [
+        {
+          "name": "Approved Adapter Receipt",
+          "category": "core",
+          "isGateBlocking": true,
+          "templateSlug": null,
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
+        },
+        {
+          "name": "Derivative Artifact Registry",
+          "category": "core",
+          "isGateBlocking": true,
+          "templateSlug": null,
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Review & Approval",
+      "code": "H5",
+      "color": { "bg": "#623B3D", "text": "#FFF8F8", "riskColor": "Red" },
+      "artifacts": [
+        {
+          "name": "Human Review Decision",
+          "category": "core",
+          "isGateBlocking": true,
+          "templateSlug": null,
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "strict" }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Cycle Close & Cool-down",
+      "code": "H6",
+      "color": { "bg": "#315052", "text": "#F2FBFC", "riskColor": "Teal" },
+      "artifacts": [
+        {
+          "name": "Cycle Closeout Record",
+          "category": "core",
+          "isGateBlocking": true,
+          "templateSlug": null,
+          "rationale_policy": { "required": true, "min_length": 30, "required_for_gate_blocking": true, "quality_mode": "basic" }
+        }
+      ]
+    }
+  ]
+}

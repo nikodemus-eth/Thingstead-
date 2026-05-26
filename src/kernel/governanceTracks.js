@@ -16,6 +16,7 @@ export const GovernanceTrack = Object.freeze({
   PMI_AGILE: "PMI_AGILE",
   AGENT_AUTOMATION: "AGENT_AUTOMATION",
   AGENT_CONTROL: "AGENT_CONTROL",
+  HYBRID_GOVERNANCE_FLOW: "HYBRID_GOVERNANCE_FLOW",
 });
 
 // Gate progression modes — how phases relate to each other.
@@ -34,6 +35,8 @@ export const ChangeControlMode = Object.freeze({
   FORMAL_CCB: "FORMAL_CCB",
   /** Changes flow through a governed product backlog. */
   BACKLOG_GOVERNED: "BACKLOG_GOVERNED",
+  /** Scope is governed by appetite, WIP limits, and human review gates. */
+  APPETITE_GOVERNED: "APPETITE_GOVERNED",
 });
 
 // Gate enforcement levels — strictness of gate readiness checks.

@@ -3,9 +3,11 @@ import { motion as Motion } from "framer-motion";
 import { useProject } from "../contexts/ProjectContext.jsx";
 import ArtifactList from "./ArtifactList.jsx";
 import GoNoGoDecision from "./GoNoGoDecision.jsx";
+import HgfsPanel from "./HgfsPanel.jsx";
 import styles from "./PhaseDetail.module.css";
 import { isGateReady } from "../utils/gateLogic.js";
 import GlyphIcon from "./GlyphIcon.jsx";
+import { THINGSTEAD_HGFS_PLAN_ID } from "../plans/thingstead-hgfs/index.js";
 
 const PHASE_DESCRIPTIONS = {
   1: "Define the business problem, stakeholders, and success criteria.",
@@ -48,6 +50,9 @@ export default function PhaseDetail({ currentPhaseId, highlightedArtifactId }) {
 
   const gateReady = isGateReady(phase, state.currentProject);
   const decisionStatus = phase?.goNoGoDecision?.status || "pending";
+  const isHgfsProject =
+    state.currentProject?.plan_id === THINGSTEAD_HGFS_PLAN_ID ||
+    state.currentProject?.plan?.id === THINGSTEAD_HGFS_PLAN_ID;
   const gateBanner = (() => {
     if (decisionStatus === "go" || decisionStatus === "no-go") {
       return `PHASE ${phase.id} GATE: DECIDED (${decisionStatus.toUpperCase()})`;
@@ -98,6 +103,8 @@ export default function PhaseDetail({ currentPhaseId, highlightedArtifactId }) {
           {PHASE_DESCRIPTIONS[phase.id] || "Description pending."}
         </div>
       </Motion.div>
+
+      {isHgfsProject && <HgfsPanel />}
 
       <ArtifactList
         currentPhaseId={currentPhaseId}

@@ -2,6 +2,15 @@ import { normalizeProject } from "../utils/normalizeProject.js";
 import { randomUUID } from "../utils/uuid.js";
 import { verifyProjectIntegrity } from "../utils/projectIntegrity.js";
 import { appendEntry, LedgerEventType } from "../kernel/ledger.js";
+import {
+  addHgfsFlowCard,
+  moveHgfsCard,
+  prepareHgfsConnectorExport,
+  recordHgfsInferenceReceipt,
+  recordHgfsReviewDecision,
+  setHgfsWipLimit,
+  shapeHgfsIntent,
+} from "../hgfs/hgfs.js";
 
 export const initialState = {
   projects: {},
@@ -131,6 +140,41 @@ export function updateGateDecisionInProject(project, phaseId, decision, actorId)
   return { ...project, phases: updatedPhases, ledger };
 }
 
+function appendGovernanceEvent(project, event) {
+  if (!project || !event) return project;
+  const audit_log = Array.isArray(project.audit_log) ? project.audit_log.slice() : [];
+  const auditEvent = {
+    id: randomUUID(),
+    at: event.at || new Date().toISOString(),
+    actor_id: event.actor_id || "unknown",
+    type: event.type,
+    ...(event.payload || {}),
+  };
+  audit_log.push(auditEvent);
+
+  let ledger = Array.isArray(project.ledger) ? project.ledger : [];
+  try {
+    const result = appendEntry(
+      ledger,
+      LedgerEventType[event.type] || event.type,
+      event.payload || {},
+      event.actor_id || "unknown",
+      event.at,
+      project.track
+    );
+    ledger = result.ledger;
+  } catch {
+    // Non-fatal: ledger append failure should not block local governance editing.
+  }
+
+  return {
+    ...project,
+    audit_log,
+    ledger,
+    lastModified: event.at || new Date().toISOString(),
+  };
+}
+
 export function clampHistory(history, historyIndex, maxSnapshots = 5) {
   if (history.length <= maxSnapshots) return { history, historyIndex };
   const overflow = history.length - maxSnapshots;
@@ -227,6 +271,137 @@ export function reducer(state, action) {
         phaseId,
         decision || {},
         actorId
+      );
+      const snapshot = createSnapshot(state, updatedProject);
+      return {
+        ...state,
+        currentProject: updatedProject,
+        history: snapshot.history,
+        historyIndex: snapshot.historyIndex,
+        isDirty: true,
+      };
+    }
+    case "SHAPE_HGFS_INTENT": {
+      const { details, actorId, now } = action.payload || {};
+      if (!state.currentProject) return state;
+      const result = shapeHgfsIntent(state.currentProject.hgfs, details || {}, {
+        actorId,
+        now,
+      });
+      const updatedProject = appendGovernanceEvent(
+        { ...state.currentProject, hgfs: result.hgfs },
+        result.event
+      );
+      const snapshot = createSnapshot(state, updatedProject);
+      return {
+        ...state,
+        currentProject: updatedProject,
+        history: snapshot.history,
+        historyIndex: snapshot.historyIndex,
+        isDirty: true,
+      };
+    }
+    case "ADD_HGFS_FLOW_CARD": {
+      const { card, actorId, now } = action.payload || {};
+      if (!state.currentProject) return state;
+      const result = addHgfsFlowCard(state.currentProject.hgfs, card || {}, { actorId, now });
+      const updatedProject = appendGovernanceEvent(
+        { ...state.currentProject, hgfs: result.hgfs },
+        result.event
+      );
+      const snapshot = createSnapshot(state, updatedProject);
+      return {
+        ...state,
+        currentProject: updatedProject,
+        history: snapshot.history,
+        historyIndex: snapshot.historyIndex,
+        isDirty: true,
+      };
+    }
+    case "SET_HGFS_WIP_LIMIT": {
+      const { column, limit, actorId, now } = action.payload || {};
+      if (!state.currentProject) return state;
+      const result = setHgfsWipLimit(state.currentProject.hgfs, column, limit, {
+        actorId,
+        now,
+      });
+      const updatedProject = appendGovernanceEvent(
+        { ...state.currentProject, hgfs: result.hgfs },
+        result.event
+      );
+      const snapshot = createSnapshot(state, updatedProject);
+      return {
+        ...state,
+        currentProject: updatedProject,
+        history: snapshot.history,
+        historyIndex: snapshot.historyIndex,
+        isDirty: true,
+      };
+    }
+    case "MOVE_HGFS_CARD": {
+      const { cardId, toColumn, actorId, now } = action.payload || {};
+      if (!state.currentProject) return state;
+      const result = moveHgfsCard(state.currentProject.hgfs, cardId, toColumn, {
+        actorId,
+        now,
+      });
+      const updatedProject = appendGovernanceEvent(
+        { ...state.currentProject, hgfs: result.hgfs },
+        result.event
+      );
+      const snapshot = createSnapshot(state, updatedProject);
+      return {
+        ...state,
+        currentProject: updatedProject,
+        history: snapshot.history,
+        historyIndex: snapshot.historyIndex,
+        isDirty: true,
+      };
+    }
+    case "RECORD_HGFS_INFERENCE_RECEIPT": {
+      const { receipt, actorId, now } = action.payload || {};
+      if (!state.currentProject) return state;
+      const result = recordHgfsInferenceReceipt(state.currentProject.hgfs, receipt || {}, {
+        actorId,
+        now,
+      });
+      const updatedProject = appendGovernanceEvent(
+        { ...state.currentProject, hgfs: result.hgfs },
+        result.event
+      );
+      const snapshot = createSnapshot(state, updatedProject);
+      return {
+        ...state,
+        currentProject: updatedProject,
+        history: snapshot.history,
+        historyIndex: snapshot.historyIndex,
+        isDirty: true,
+      };
+    }
+    case "RECORD_HGFS_REVIEW_DECISION": {
+      const { decision, now } = action.payload || {};
+      if (!state.currentProject) return state;
+      const result = recordHgfsReviewDecision(state.currentProject.hgfs, decision || {}, { now });
+      const updatedProject = appendGovernanceEvent(
+        { ...state.currentProject, hgfs: result.hgfs },
+        result.event
+      );
+      const snapshot = createSnapshot(state, updatedProject);
+      return {
+        ...state,
+        currentProject: updatedProject,
+        history: snapshot.history,
+        historyIndex: snapshot.historyIndex,
+        isDirty: true,
+      };
+    }
+    case "PREPARE_HGFS_CONNECTOR_EXPORT": {
+      const { actorId, now } = action.payload || {};
+      if (!state.currentProject) return state;
+      const result = prepareHgfsConnectorExport(state.currentProject, { actorId, now });
+      const updatedProject = appendGovernanceEvent(
+        { ...state.currentProject, hgfs: result.hgfs },
+        result.event
       );
       const snapshot = createSnapshot(state, updatedProject);
       return {

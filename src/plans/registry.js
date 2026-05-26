@@ -8,6 +8,12 @@ import { PMI_AGILE_PLAN_ID, PMI_AGILE_PLAN_VERSION, buildNewAgileProject } from 
 import { validateAgileProfile } from "./pmi-agile/validate.js";
 import { AAT_PLAN_ID, AAT_PLAN_VERSION, buildNewAatProject } from "./aat/index.js";
 import { validateAatProfile } from "./aat/validate.js";
+import {
+  THINGSTEAD_HGFS_PLAN_ID,
+  THINGSTEAD_HGFS_PLAN_VERSION,
+  buildNewHgfsProject,
+} from "./thingstead-hgfs/index.js";
+import { validateHgfsProfile } from "./thingstead-hgfs/validate.js";
 import { loadPlanDefinition, getRegisteredPlanIds } from "./loader.js";
 import { validatePlan } from "./schema.js";
 
@@ -42,6 +48,12 @@ export const PLAN_REGISTRY = Object.freeze({
     buildNewProject: buildNewAatProject,
     validateProfile: validateAatProfile,
   }),
+  [THINGSTEAD_HGFS_PLAN_ID]: Object.freeze({
+    id: THINGSTEAD_HGFS_PLAN_ID,
+    version: THINGSTEAD_HGFS_PLAN_VERSION,
+    buildNewProject: buildNewHgfsProject,
+    validateProfile: validateHgfsProfile,
+  }),
 });
 
 export function getPlan(planId) {
@@ -72,4 +84,3 @@ export function loadAllPlans() {
 export function getPlanById(planId) {
   return getPlan(planId);
 }
-

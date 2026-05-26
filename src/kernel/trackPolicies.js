@@ -120,6 +120,23 @@ const TRACK_CONFIGS = Object.freeze({
       }),
     }),
   }),
+
+  [GovernanceTrack.HYBRID_GOVERNANCE_FLOW]: Object.freeze({
+    gateMode: GateMode.SEQUENTIAL,
+    changeControlMode: ChangeControlMode.APPETITE_GOVERNED,
+    baselineLocking: false,
+    gateEnforcementLevel: GateEnforcementLevel.STRICT,
+    iterativePhaseIds: null,
+    policyOverrides: Object.freeze({
+      gate: Object.freeze({ allow_no_go_continue: false }),
+      hgfs: Object.freeze({
+        require_human_review: true,
+        require_approved_adapter_receipts: true,
+        require_wip_limits: true,
+        default_cycle_weeks: 6,
+      }),
+    }),
+  }),
 });
 
 // ---------------------------------------------------------------------------

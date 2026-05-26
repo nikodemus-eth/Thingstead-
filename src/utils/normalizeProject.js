@@ -7,6 +7,7 @@ import { randomUUID } from "./uuid.js";
 import { findTemplateLegacyByPhaseAndName } from "../modules/templateRegistry/index.js";
 import { RULE_ENGINE_VERSION } from "../engine/version.js";
 import { DEFAULT_POLICY } from "../kernel/policySchema.js";
+import { normalizeHgfsState } from "../hgfs/hgfs.js";
 
 export function isIso8601(value) {
   if (typeof value !== "string") return false;
@@ -202,7 +203,7 @@ export function normalizeProject(project) {
     };
   });
 
-  return {
+  const normalizedProject = {
     ...project,
     governance_mode: mode,
     // Plan is versioned and optional; keep legacy plan_id for backward compatibility.
@@ -248,4 +249,16 @@ export function normalizeProject(project) {
       ...(project.aiAgentPlatform && typeof project.aiAgentPlatform === "object" ? project.aiAgentPlatform : {}),
     },
   };
+
+  if (planId === "thingstead-hgfs") {
+    return {
+      ...normalizedProject,
+      hgfs: normalizeHgfsState(project.hgfs, {
+        projectName: project.name || "",
+        now: nowIso,
+      }),
+    };
+  }
+
+  return normalizedProject;
 }

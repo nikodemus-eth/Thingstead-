@@ -10,6 +10,7 @@ import pmiWaterfallDef from "./pmi-waterfall/definition.json";
 import pmiAgileDef from "./pmi-agile/definition.json";
 import aatDef from "./aat/definition.json";
 import actDef from "./act/definition.json";
+import thingsteadHgfsDef from "./thingstead-hgfs/definition.json";
 
 const PLAN_DEFINITIONS = {
   cpmai: cpmaiDef,
@@ -18,6 +19,7 @@ const PLAN_DEFINITIONS = {
   "pmi-agile": pmiAgileDef,
   aat: aatDef,
   act: actDef,
+  "thingstead-hgfs": thingsteadHgfsDef,
 };
 
 /**
